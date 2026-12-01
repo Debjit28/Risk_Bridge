@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.api.frameworks import router as frameworks_router
+
 app = FastAPI(
     title="RiskBridge API",
     description="Continuous GRC & Compliance Intelligence Platform",
@@ -15,6 +17,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(frameworks_router)
+
 
 @app.get("/")
 def read_root():
