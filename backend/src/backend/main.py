@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.frameworks import router as frameworks_router
+from backend.api.risks import router as risks_router
 
 app = FastAPI(
     title="RiskBridge API",
@@ -19,6 +20,7 @@ app.add_middleware(
 )
 
 app.include_router(frameworks_router)
+app.include_router(risks_router)
 
 
 @app.get("/")

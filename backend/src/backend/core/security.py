@@ -1,9 +1,14 @@
+from typing import Annotated
+
 import jwt
-from fastapi import Depends , HTTPException , status
-from fastapi.security import HTTPAuthorizationCredentials , HTTPBearer
-from jwt import PyJWKClient , PyJWTError
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jwt import PyJWKClient, PyJWTError
+from sqlalchemy.orm import Session
 
 from backend.core.config import settings
+from backend.core.database import get_db
+from backend.models.user import User
 
 ## 1. Scheme to extract 'Authorization: Bearer <token>' header from requests
 http_bearer = HTTPBearer(auto_error=True)
@@ -39,11 +44,11 @@ def get_current_user(
     try:
         # Step 2: Get signing key from the JWT
         signing_key = jwks_client.get_signing_key_from_jwt(token)
-        # Step 3: Decode & verify (RS256/ES256)
+        # Step 3: Decode & verify (EdDSA)
         payload = jwt.decode(
             token,
             signing_key.key,
-            algorithms=["RS256", "ES256"],
+            algorithms=["EdDSA"],
             options={"verify_aud": False},
         )
         return payload
@@ -59,4 +64,26 @@ def get_current_user(
             detail=f"Invalid token: {exc}",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
+
+
+def get_current_db_user(
+    payload: Annotated[dict, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> User:
+    """Resolve the verified JWT 'sub' to a local RiskBridge User row."""
+    subject = payload.get("sub")
+    if not isinstance(subject, str) or not subject.strip():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token is missing a valid subject",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = db.get(User, subject.strip())
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authenticated user is not registered in RiskBridge",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return user
