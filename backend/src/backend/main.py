@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.alerts import router as alerts_router
 from backend.api.frameworks import router as frameworks_router
+from backend.api.incidents import router as incidents_router
 from backend.api.risks import router as risks_router
 
 app = FastAPI(
@@ -23,6 +24,7 @@ app.add_middleware(
 app.include_router(frameworks_router)
 app.include_router(risks_router)
 app.include_router(alerts_router)
+app.include_router(incidents_router)
 
 
 @app.get("/")
