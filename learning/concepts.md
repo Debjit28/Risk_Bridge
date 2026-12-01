@@ -19,3 +19,24 @@ Record durable understanding, not every definition encountered.
 - **Learner's understanding:** Recognized that a full database of 1000+ controls cannot be sent to an LLM/Reranker at once.
 - **Applied concept:** Two-step retrieval pipeline: Vector search (e.g. pgvector in Neon Postgres) filters down to top candidate controls (e.g. 20), then NVIDIA Nemotron-3.5-rerank-8b reranks those candidates to find the exact NIST/ISO match for a given security log.
 - **Cloud Transition:** Migrating from a local Docker Postgres container to managed Cloud Neon Postgres + Neon Auth, while keeping the FastAPI app containerized.
+
+## 2026-12-02: Two AI jobs, not one
+
+- **Learner's explanation:** "Use AI to map alerts to controls and explain the incident."
+- **Corrected understanding:** The two answers are different jobs and use different models:
+  - **Rerank 8B** answers *which* NIST/ISO controls are most relevant (ranking).
+  - **Bolt E4B** answers *what it means* and *what to do* (explanation + recommendations).
+- **Example:** For an SSH brute-force alert, reranking returns `DE.CM-01`/`PR.AA-03`; Bolt explains repeated failed logins in business language and suggests blocking the source and reviewing SSH logs.
+- **Related concepts:** Separation of concerns, advisory AI, human-in-the-loop.
+
+## 2026-12-02: Raw logits are not confidence
+
+- **Learner's explanation:** A relevance score around `0.94` would be a good confidence value.
+- **Corrected understanding:** The reranker returns **raw logits** (often negative, e.g. `-2.93`). They order candidates only. They are not probabilities, not compliance scores, and must not be stored as `ai_confidence_score` without redefining that column's meaning.
+- **Applied decision:** Leave `ai_confidence_score = NULL` for MVP suggestions; return the raw logit only in the API response and label it in the UI.
+
+## 2026-12-02: Grounding and tenant boundaries
+
+- **Observed facts** come from the uploaded alert. **Potential impact** is AI inference. They must be visually and structurally separate.
+- Framework reference data (`Framework`, `Control`) is global and versioned; customer data (`Risk`, `SecurityAlert`, `Incident`, `ControlMapping`) always carries `organization_id`.
+- Tenant isolation is only real when every query is filtered by `get_current_db_user().organization_id` — a foreign key alone is not enforcement.
