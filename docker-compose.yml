@@ -15,3 +15,20 @@ services:
       NVIDIA_AI_API_KEY: ${NVIDIA_AI_API_KEY}
 
     restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./client/risk_bridge
+
+    container_name: riskbridge-frontend
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      NODE_ENV: production
+
+    depends_on:
+      - backend
+
+    restart: unless-stopped
