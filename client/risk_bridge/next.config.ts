@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const backendOrigin = process.env.BACKEND_URL ?? "http://backend:8000";
+
 const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
@@ -7,6 +9,14 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  async rewrites() {
+    return [
+      {
+        source: "/api/demo/:path*",
+        destination: `${backendOrigin}/demo/:path*`,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

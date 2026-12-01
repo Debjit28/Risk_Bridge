@@ -1,0 +1,41 @@
+{
+  "timestamp": "2023-01-09T18:10:57.937+0000",
+  "rule": {
+    "level": 8,
+    "description": "ClamAV: Virus detected",
+    "id": "52502",
+    "firedtimes": 2,
+    "mail": false,
+    "groups": ["clamd", "freshclam", "virus"],
+    "pci_dss": ["5.1", "5.2", "11.4"],
+    "gpg13": ["4.2"],
+    "gdpr": ["IV_35.7.d"],
+    "nist_800_53": ["SI.3", "SI.4"],
+    "tsc": ["A1.2", "CC6.1", "CC6.8", "CC7.2", "CC7.3"]
+  },
+  "agent": {
+    "id": "016",
+    "name": "ip-172-31-44-227",
+    "ip": "172.31.44.227"
+  },
+  "manager": {
+    "name": "wazuh-server"
+  },
+  "id": "1673287857.654581",
+  "full_log": "...",
+  "predecoder": {
+    "program_name": "clamd",
+    "timestamp": "Jan 9 18:10:56",
+    "hostname": "ip-172-31-44-227"
+  },
+  "decoder": {
+    "parent": "clamd",
+    "name": "clamd"
+  },
+  "data": {
+    "id": "...",
+    "url": "/home/ubuntu/eicar.com",
+    "extra_data": "..."
+  },
+  "location": "/var/log/syslog"
+}
