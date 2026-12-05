@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 
+import { SessionGuard } from "@/components/auth/session-guard";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 
 export const metadata: Metadata = {
   title: "Overview · RiskBridge",
-  description: "RiskBridge dashboard overview — static demo preview.",
+  description: "RiskBridge authenticated GRC overview.",
 };
 
 export default function DashboardPage() {
   return (
-    <DashboardShell>
-      <DashboardOverview />
-    </DashboardShell>
+    <SessionGuard>
+      <DashboardShell>
+        <DashboardOverview />
+      </DashboardShell>
+    </SessionGuard>
   );
 }

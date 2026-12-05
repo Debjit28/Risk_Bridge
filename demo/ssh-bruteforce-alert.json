@@ -1,20 +1,49 @@
 {
-  "timestamp": "2026-12-02T10:30:00.123Z",
-  "rule": {
-    "id": "5501",
-    "level": 7,
-    "description": "Repeated failed SSH authentication attempts from a single external host"
-  },
-  "agent": {
-    "id": "001",
-    "name": "prod-db-server",
-    "ip": "198.51.100.23"
-  },
-  "location": "sshd",
-  "data": {
-    "srcip": "198.51.100.23",
-    "dstuser": "root",
-    "attempts": 14,
-    "note": "Synthetic demo data. No real hosts or credentials."
-  }
+   "timestamp":"2023-01-09T17:46:30.473+0000",
+   "rule":{
+      "level":3,
+      "description":"ClamAV database update",
+      "id":"52507",
+      "firedtimes":1,
+      "mail":false,
+      "groups":[
+         "clamd",
+         "freshclam",
+         "virus"
+      ],
+      "pci_dss":[
+         "5.2"
+      ],
+      "gpg13":[
+         "4.4"
+      ],
+      "gdpr":[
+         "IV_35.7.d"
+      ],
+      "nist_800_53":[
+         "SI.3"
+      ],
+      "tsc":[
+         "A1.2"
+      ]
+   },
+   "agent":{
+      "id":"016",
+      "name":"ip-172-31-44-227",
+      "ip":"172.31.44.227"
+   },
+   "manager":{
+      "name":"wazuh-server"
+   },
+   "id":"1673286390.636389",
+   "full_log":"Jan  9 17:46:29 ip-172-31-44-227 freshclam[2718]: Mon Jan  9 17:46:29 2023 -> ClamAV update process started at Mon Jan  9 17:46:29 2023",
+   "predecoder":{
+      "program_name":"freshclam",
+      "timestamp":"Jan  9 17:46:29",
+      "hostname":"ip-172-31-44-227"
+   },
+   "decoder":{
+      "name":"freshclam"
+   },
+   "location":"/var/log/syslog"
 }

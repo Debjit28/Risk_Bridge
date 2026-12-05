@@ -8,6 +8,9 @@ RUN npm ci
 
 FROM node:22-bookworm-slim AS builder
 
+ARG NEXT_PUBLIC_NEON_AUTH_URL
+ENV NEXT_PUBLIC_NEON_AUTH_URL=$NEXT_PUBLIC_NEON_AUTH_URL
+
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules

@@ -19,8 +19,6 @@ PAYLOAD = {
     "description": "Admin panel reachable without MFA.",
     "likelihood": 2,
     "impact": 3,
-    "risk_score": 6,
-    "risk_level": "MEDIUM",
 }
 
 
@@ -94,6 +92,8 @@ def test_user_a_creates_risk_for_organization_a() -> None:
     response = client.post("/risks", json=PAYLOAD)
     assert response.status_code == 201
     assert response.json()["organization_id"] == str(ORG_A)
+    assert response.json()["risk_score"] == 6
+    assert response.json()["risk_level"] == "MEDIUM"
     assert len(db.items) == 1
     assert db.items[0].organization_id == ORG_A
 
@@ -152,14 +152,14 @@ def test_user_a_can_update_own_risk() -> None:
     client = make_client(USER_A, db)
     response = client.patch(
         f"/risks/{risk_a.id}",
-        json={"title": "Updated title", "risk_score": 9, "risk_level": "HIGH"},
+        json={"title": "Updated title"},
     )
     assert response.status_code == 200
     assert response.json()["title"] == "Updated title"
-    assert response.json()["risk_score"] == 9
-    assert response.json()["risk_level"] == "HIGH"
+    assert response.json()["risk_score"] == 6
+    assert response.json()["risk_level"] == "MEDIUM"
     assert risk_a.title == "Updated title"
-    assert risk_a.risk_score == 9
+    assert risk_a.risk_score == 6
 
 
 def test_user_a_cannot_update_another_organizations_risk() -> None:
@@ -213,3 +213,59 @@ def test_unknown_risk_delete_returns_404() -> None:
     client = make_client(USER_A, FakeDB())
     response = client.delete(f"/risks/{uuid.uuid4()}")
     assert response.status_code == 404
+
+
+def test_client_cannot_override_calculated_fields_on_create() -> None:
+    db = FakeDB()
+    client = make_client(USER_A, db)
+    response = client.post(
+        "/risks",
+        json={
+            **PAYLOAD,
+            "risk_score": 25,
+            "risk_level": "CRITICAL",
+        },
+    )
+    assert response.status_code == 201
+    assert response.json()["risk_score"] == 6
+    assert response.json()["risk_level"] == "MEDIUM"
+    assert db.items[0].risk_score == 6
+    assert db.items[0].risk_level == "MEDIUM"
+
+
+def test_client_cannot_override_calculated_fields_on_update() -> None:
+    db = FakeDB()
+    risk_a = make_risk(ORG_A)
+    db.items.append(risk_a)
+    client = make_client(USER_A, db)
+    response = client.patch(
+        f"/risks/{risk_a.id}",
+        json={"risk_score": 25, "risk_level": "CRITICAL"},
+    )
+    assert response.status_code == 200
+    assert response.json()["risk_score"] == 6
+    assert response.json()["risk_level"] == "MEDIUM"
+    assert risk_a.risk_score == 6
+    assert risk_a.risk_level == "MEDIUM"
+
+
+def test_update_recalculates_score_and_level() -> None:
+    db = FakeDB()
+    risk_a = make_risk(ORG_A)
+    db.items.append(risk_a)
+    client = make_client(USER_A, db)
+    response = client.patch(
+        f"/risks/{risk_a.id}",
+        json={"likelihood": 5, "impact": 5},
+    )
+    assert response.status_code == 200
+    assert response.json()["risk_score"] == 25
+    assert response.json()["risk_level"] == "CRITICAL"
+    assert risk_a.risk_score == 25
+    assert risk_a.risk_level == "CRITICAL"
+
+
+def test_create_rejects_out_of_range_assessments() -> None:
+    client = make_client(USER_A, FakeDB())
+    assert client.post("/risks", json={**PAYLOAD, "likelihood": 0}).status_code == 422
+    assert client.post("/risks", json={**PAYLOAD, "impact": 6}).status_code == 422

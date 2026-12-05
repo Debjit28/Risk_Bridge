@@ -19,6 +19,8 @@ services:
   frontend:
     build:
       context: ./client/risk_bridge
+      args:
+        NEXT_PUBLIC_NEON_AUTH_URL: ${NEON_AUTH_BASE_URL}
 
     container_name: riskbridge-frontend
 

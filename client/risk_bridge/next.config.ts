@@ -9,11 +9,21 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  env: {
+    NEXT_PUBLIC_NEON_AUTH_URL:
+      process.env.NEXT_PUBLIC_NEON_AUTH_URL ??
+      process.env.NEON_AUTH_BASE_URL ??
+      "",
+  },
   async rewrites() {
     return [
       {
         source: "/api/demo/:path*",
         destination: `${backendOrigin}/demo/:path*`,
+      },
+      {
+        source: "/api/protected/:path*",
+        destination: `${backendOrigin}/:path*`,
       },
     ];
   },

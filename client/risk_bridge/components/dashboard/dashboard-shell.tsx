@@ -2,8 +2,10 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
+import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -69,6 +71,15 @@ function NavItem({
 }
 
 export function DashboardShell({ children }: { children: ReactNode }) {
+  const router = useRouter();
+
+  async function signOut() {
+    if (authClient) {
+      await authClient.signOut();
+    }
+    router.replace("/sign-in");
+  }
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#07080b] text-slate-100">
       <div className="rb-grid pointer-events-none absolute inset-0" />
@@ -131,6 +142,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   System operational
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="rb-hover rounded-lg border border-white/[0.1] bg-white/[0.035] px-3 py-1.5 text-[11px] text-slate-300 hover:border-sky-300/25"
+              >
+                Sign Out
+              </button>
               <div className="grid size-8 place-items-center rounded-full border border-white/[0.1] bg-white/[0.04] font-heading text-[11px] text-slate-200">
                 AN
               </div>

@@ -9,6 +9,7 @@ from backend.core.security import get_current_db_user
 from backend.models.risk import Risk
 from backend.models.user import User
 from backend.schemas.risk import RiskCreate, RiskResponse, RiskUpdate
+from backend.services.risk_scoring import assess_risk
 
 router = APIRouter(prefix="/risks", tags=["risks"])
 
@@ -20,9 +21,13 @@ def create_risk(
     db: Annotated[Session, Depends(get_db)],
 ) -> Risk:
     """Create a risk owned by the current user's organization."""
+    values = payload.model_dump()
+    score, level = assess_risk(values["likelihood"], values["impact"])
     risk = Risk(
         organization_id=current_user.organization_id,
-        **payload.model_dump(),
+        risk_score=score,
+        risk_level=level,
+        **values,
     )
     db.add(risk)
     db.commit()
@@ -94,10 +99,15 @@ def update_risk(
     current_user: Annotated[User, Depends(get_current_db_user)],
     db: Annotated[Session, Depends(get_db)],
 ) -> Risk:
-    """Update allowed fields on a risk owned by the current organization."""
+    """Update allowed fields and recalculate the authoritative score/level."""
     risk = _get_owned_risk(risk_id, current_user, db)
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    values = payload.model_dump(exclude_unset=True)
+    # Defensive: calculated fields are not part of the request schema.
+    values.pop("risk_score", None)
+    values.pop("risk_level", None)
+    for field, value in values.items():
         setattr(risk, field, value)
+    risk.risk_score, risk.risk_level = assess_risk(risk.likelihood, risk.impact)
     db.commit()
     db.refresh(risk)
     return risk
