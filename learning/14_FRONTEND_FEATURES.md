@@ -1,0 +1,25 @@
+# 14 — Frontend Features
+
+Verified directly from `client/risk_bridge/app/**/page.tsx` and `client/risk_bridge/components/**/*.tsx`.
+
+The frontend is a **Next.js 16.4.6 App Router** application styled in a dark charcoal/navy operational theme (`#07080b` background, sky-blue `#7dd3fc` accents, `Space Grotesk` headings, `IBM Plex Sans` body, `Geist Mono` codes). All authenticated routes are wrapped in `<SessionGuard>` and `<DashboardShell>`.
+
+---
+
+## Complete Route Inventory (11 App Router Pages)
+
+| Route | Auth Required | Component(s) | Purpose & Data Source | User Actions | Screenshot Needed? |
+| :--- | :---: | :--- | :--- | :--- | :---: |
+| `/` | No | `RiskBridgeLanding` | Public landing page introducing the 4-stage pipeline, 106 NIST + 93 ISO catalog highlights, AI human-validation principle, and links to `/dashboard` and FastAPI `/docs`. | Navigate to Dashboard or Swagger API Docs. | Yes |
+| `/sign-in` | No | `SignInPage` | Email/password login via Neon Auth (`@neon/auth`). Calls `provisionCurrentUser()` (`POST /api/protected/auth/provision`) on success, then redirects to `/dashboard`. | Sign in; navigate to `/sign-up`. | Yes |
+| `/sign-up` | No | `SignUpPage` | Account creation via Neon Auth (`signUp.email`), password confirmation check, JWT retrieval (`currentJwt()`), and local tenant provisioning. | Register new account; navigate to `/sign-in`. | Optional |
+| `/dashboard` | Yes | `SessionGuard`, `DashboardShell`, `GrcOverview` | Live GRC Overview powered by `GET /api/protected/dashboard/metrics`. Shows 4 KPI cards (`Total Risks`, `Critical Risks`, `Security Alerts`, `Incidents`), Framework Catalog card (`106` NIST / `93` ISO / `199` total), Recharts **Risks by severity** bar chart, 5×5 Risk Matrix preview, Top 5 Risks, and Recent Security Activity & AI Scans. | Click KPI cards or panel links to jump to `/risks`, `/alerts`, `/incidents`, `/frameworks`, `/risk-matrix`; sign out. | Yes |
+| `/risks` | Yes | `RiskRegister` | Tenant-scoped Risk Register backed by `GET/POST/PATCH/DELETE /api/protected/risks`. Lists risks sorted by `risk_score` descending with Likelihood/Impact labels, score, severity badge, and documented methodology footer (`1–4 LOW`, `5–9 MEDIUM`, `10–16 HIGH`, `17–25 CRITICAL`). | Create Risk (modal with live non-authoritative preview), Edit Risk, Delete Risk (AlertDialog confirmation). | Yes |
+| `/risk-matrix` | Yes | `RiskMatrixPage` | Interactive 5×5 Risk Matrix backed by `GET /api/protected/risks`. Rows = Likelihood (5 down to 1), Columns = Impact (1 to 5). Displays risk count and cell score in each of the 25 cells. | Click any matrix cell to inspect matching risks and view full risk descriptions in the side panel. | Yes |
+| `/alerts` | Yes | `AlertsPage` | Displays persisted tenant-scoped Wazuh alerts (`GET /api/protected/alerts`) with rule description, rule ID, `wazuh_alert_id`, agent name, timestamp, rule-level severity badge (`LOW`/`MEDIUM`/`HIGH`/`CRITICAL`), and status (`UNREVIEWED`/`CONVERTED`). | Click **View** to open modal inspecting structured fields + collapsible `raw_payload` JSON; click **Convert to Incident** (`POST /api/protected/alerts/{id}/convert`). | Yes |
+| `/incidents` | Yes | `IncidentsPage` | Displays human-confirmed incidents (`GET /api/protected/incidents`) with severity badge, lifecycle status (`OPEN`, etc.), and linked alert ID prefix. | Click **View** to open modal showing incident details and persisted `ControlMapping` rows (`GET /api/protected/incidents/{id}/control-mappings`). | Yes |
+| `/frameworks` | Yes | `FrameworksPage` | Browses global reference catalogs (`GET /api/protected/frameworks` and `/frameworks/{id}/controls`), showing stored counts (`106` NIST CSF 2.0, `93` ISO/IEC 27001:2022) and disclaimers (`"not compliance coverage"` / `"not certification"`). | Switch between NIST CSF 2.0 and ISO/IEC 27001:2022 cards; live search by control code, title, or description. | Yes |
+| `/ai-analysis` | Yes | `AiAnalysis`, `ScanReport` | Authenticated AI GRC Analysis workspace (`POST /api/protected/analysis/scans`). Supports drag-and-drop or file picker for `.json` Wazuh alerts (`<= 256 KB`), shows 5-step pipeline indicator, and renders `ScanReport`. | Upload JSON alert, run **Scan with AI**, inspect **What Happened?**, **Observed Facts**, **Potential Business Impact**, **What Should We Do?** (Immediate / Investigate / Prevent Recurrence), **Top 5 Ranked Controls** (with raw logits & human validation notice), and **Technical Evidence**. | Yes |
+| `/scan-history` | Yes | `ScanHistory`, `ScanReport` | Lists up to 50 saved AI analyses (`GET /api/protected/analysis/scans`) for the signed-in user & organization with timestamp, event description, rule/level, agent, suggestion count, and `COMPLETED` / `PARTIAL` / `FAILED` badge. | Click any row to load full `ScanReport` via `GET /api/protected/analysis/scans/{id}` from PostgreSQL without calling NVIDIA. | Yes |
+
+*(Note: `components/dashboard/dashboard-overview.tsx` is an earlier unauthenticated `/api/demo/scan` component kept in the codebase, not currently routed in `app/`.)*
