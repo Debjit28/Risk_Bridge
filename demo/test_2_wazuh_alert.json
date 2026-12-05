@@ -1,0 +1,52 @@
+
+{
+  "_comment": "Sample Wazuh alert JSON payload as received by the Shuffle webhook trigger.",
+  "_comment2": "Real values from the lab run documented in this repository.",
+
+  "GeoLocation": {
+    "region_name": "Wyoming"
+  },
+  "_index": "wazuh-alerts-4.x-2026.07.19",
+  "agent": {
+    "id": "001",
+    "ip": "10.0.0.4",
+    "name": "ubuntu-agent"
+  },
+  "data": {
+    "srcip": "107.189.10.124",
+    "srcport": "47872",
+    "srcuser": "vyos"
+  },
+  "decoder": {
+    "name": "sshd",
+    "parent": "sshd"
+  },
+  "full_log": "Jul 19 11:37:00 ubuntu sshd[51639]: Invalid user vyos from 107.189.10.124 port 47872",
+  "id": "1784461030.4901559",
+  "input": {
+    "type": "log"
+  },
+  "location": "journald",
+  "manager": {
+    "name": "wazuh.manager"
+  },
+  "predecoder": {
+    "hostname": "ubuntu",
+    "program_name": "sshd",
+    "timestamp": "Jul 19 11:37:00"
+  },
+  "rule": {
+    "description": "Assignment Test - SSH Invalid User",
+    "firedtimes": 1,
+    "groups": ["local", "sshd"],
+    "id": "100100",
+    "level": 10,
+    "mail": false,
+    "mitre": {
+      "id": ["T1110.001", "T1021.004"],
+      "tactic": ["Credential Access", "Lateral Movement"],
+      "technique": ["Brute Force: Password Guessing", "Remote Services: SSH"]
+    }
+  },
+  "timestamp": "2026-07-19T11:37:10.844+0000"
+}
