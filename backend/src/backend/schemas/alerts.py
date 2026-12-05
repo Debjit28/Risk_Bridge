@@ -28,4 +28,5 @@ class AlertResponse(BaseModel):
     agent_id: str | None
     agent_name: str | None
     timestamp: datetime
+    status: str | None = None
     raw_payload: dict[str, Any] | None

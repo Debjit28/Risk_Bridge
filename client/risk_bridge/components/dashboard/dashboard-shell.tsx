@@ -8,14 +8,36 @@ import { Badge } from "@/components/ui/badge";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
-const navItems = [
-  { label: "Overview", href: "/dashboard" },
-  { label: "Risk Register", href: "/risks" },
-  { label: "Security Alerts" },
-  { label: "Incidents" },
-  { label: "Frameworks" },
-  { label: "AI GRC Analysis", href: "/ai-analysis" },
-  { label: "Scan History", href: "/scan-history" },
+const navGroups = [
+  {
+    label: "Overview",
+    items: [{ label: "Overview", href: "/dashboard" }],
+  },
+  {
+    label: "Risk Management",
+    items: [
+      { label: "Risk Register", href: "/risks" },
+      { label: "Risk Matrix", href: "/risk-matrix" },
+    ],
+  },
+  {
+    label: "Security",
+    items: [
+      { label: "Security Alerts", href: "/alerts" },
+      { label: "Incidents", href: "/incidents" },
+    ],
+  },
+  {
+    label: "Compliance",
+    items: [{ label: "Frameworks", href: "/frameworks" }],
+  },
+  {
+    label: "Intelligence",
+    items: [
+      { label: "AI GRC Analysis", href: "/ai-analysis" },
+      { label: "Scan History", href: "/scan-history" },
+    ],
+  },
 ];
 
 function NavItem({
@@ -25,20 +47,21 @@ function NavItem({
   compact,
 }: {
   label: string;
-  href?: string;
+  href: string;
   active?: boolean;
   compact?: boolean;
 }) {
-  const classes = cn(
-    "flex items-center justify-between rounded-lg px-3 py-2 text-[13px] transition-colors duration-200",
-    compact ? "whitespace-nowrap" : "",
-    active
-      ? "border border-sky-300/20 bg-sky-400/10 text-sky-100"
-      : "border border-transparent text-slate-400",
-  );
-
-  const content = (
-    <>
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "flex items-center justify-between rounded-lg px-3 py-2 text-[13px] transition-colors duration-200",
+        compact ? "whitespace-nowrap" : "",
+        active
+          ? "border border-sky-300/20 bg-sky-400/10 text-sky-100"
+          : "border border-transparent text-slate-400 hover:text-slate-200",
+      )}
+    >
       <span className="flex items-center gap-2.5">
         <span
           className={cn(
@@ -48,26 +71,7 @@ function NavItem({
         />
         {label}
       </span>
-      {!active && !compact ? (
-        <span className="text-[9px] tracking-[0.12em] text-slate-600 uppercase">
-          Soon
-        </span>
-      ) : null}
-    </>
-  );
-
-  if (href) {
-    return (
-      <Link href={href} className={classes}>
-        {content}
-      </Link>
-    );
-  }
-
-  return (
-    <span className={cn(classes, "cursor-default")} aria-disabled="true">
-      {content}
-    </span>
+    </Link>
   );
 }
 
@@ -96,7 +100,7 @@ export function DashboardShell({
       <div className="rb-noise pointer-events-none absolute inset-0" />
 
       <div className="relative z-10 flex min-h-screen">
-        <aside className="hidden w-60 shrink-0 flex-col border-r border-white/[0.07] bg-[#090b10]/80 px-4 py-5 backdrop-blur-xl lg:flex">
+        <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-white/[0.07] bg-[#090b10]/80 px-4 py-5 backdrop-blur-xl lg:flex">
           <div className="flex items-center gap-3 px-2">
             <div className="grid size-8 place-items-center rounded-lg border border-sky-300/25 bg-sky-400/10 text-sky-200">
               <span className="font-heading text-[11px] font-bold">RB</span>
@@ -111,30 +115,36 @@ export function DashboardShell({
             </div>
           </div>
 
-          <p className="mt-9 px-3 text-[9px] tracking-[0.22em] text-slate-600 uppercase">
-            Workspace
-          </p>
-          <nav className="mt-3 space-y-1">
-            {navItems.map((item) => (
-              <NavItem
-                key={item.label}
-                {...item}
-                active={item.href ? pathname === item.href : false}
-              />
+          <div className="mt-8 space-y-5">
+            {navGroups.map((group) => (
+              <div key={group.label}>
+                <p className="px-3 text-[9px] tracking-[0.22em] text-slate-600 uppercase">
+                  {group.label}
+                </p>
+                <nav className="mt-2 space-y-1">
+                  {group.items.map((item) => (
+                    <NavItem
+                      key={item.label}
+                      {...item}
+                      active={pathname === item.href}
+                    />
+                  ))}
+                </nav>
+              </div>
             ))}
-          </nav>
+          </div>
 
           <div className="mt-auto rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
             <Badge
               variant="outline"
               className="h-5 border-sky-300/20 bg-sky-400/10 px-2 text-[9px] tracking-[0.12em] text-sky-200! uppercase"
             >
-              Demo mode
+              MVP · AI-assisted GRC
             </Badge>
             <div className="mt-2 space-y-1 text-[10px] leading-4 text-slate-400">
-              <p>Live backend analysis</p>
+              <p>Live tenant data</p>
               <p>199 framework controls</p>
-              <p>AI-assisted mapping</p>
+              <p>Human-controlled validation</p>
             </div>
           </div>
         </aside>
@@ -168,9 +178,16 @@ export function DashboardShell({
           </header>
 
           <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-white/[0.07] px-5 py-2.5 lg:hidden">
-            {navItems.map((item) => (
-              <NavItem key={item.label} {...item} compact />
-            ))}
+            {navGroups.flatMap((group) =>
+              group.items.map((item) => (
+                <NavItem
+                  key={item.label}
+                  {...item}
+                  compact
+                  active={pathname === item.href}
+                />
+              )),
+            )}
           </div>
 
           <main className="flex-1 px-5 py-7 sm:px-8">{children}</main>

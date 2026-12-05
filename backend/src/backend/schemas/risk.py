@@ -28,3 +28,4 @@ class RiskResponse(BaseModel):
     impact: int
     risk_score: int
     risk_level: str
+    status: str | None = None
