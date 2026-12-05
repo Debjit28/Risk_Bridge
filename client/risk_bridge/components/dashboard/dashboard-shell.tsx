@@ -2,15 +2,15 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { label: "Overview", href: "/dashboard", active: true },
-  { label: "Risk Register" },
+  { label: "Overview", href: "/dashboard" },
+  { label: "Risk Register", href: "/risks" },
   { label: "Security Alerts" },
   { label: "Incidents" },
   { label: "Frameworks" },
@@ -70,8 +70,17 @@ function NavItem({
   );
 }
 
-export function DashboardShell({ children }: { children: ReactNode }) {
+export function DashboardShell({
+  children,
+  title = "Overview",
+  subtitle = "Security & compliance posture",
+}: {
+  children: ReactNode;
+  title?: string;
+  subtitle?: string;
+}) {
   const router = useRouter();
+  const pathname = usePathname();
 
   async function signOut() {
     if (authClient) {
@@ -106,7 +115,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </p>
           <nav className="mt-3 space-y-1">
             {navItems.map((item) => (
-              <NavItem key={item.label} {...item} />
+              <NavItem
+                key={item.label}
+                {...item}
+                active={item.href ? pathname === item.href : false}
+              />
             ))}
           </nav>
 
@@ -129,11 +142,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <header className="flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] bg-[#090b10]/70 px-5 backdrop-blur-xl sm:px-8">
             <div>
               <h1 className="font-heading text-lg font-medium tracking-tight text-white">
-                Overview
+                {title}
               </h1>
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                Security &amp; compliance posture
-              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500">{subtitle}</p>
             </div>
             <div className="flex items-center gap-3">
               <div className="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 sm:flex">
