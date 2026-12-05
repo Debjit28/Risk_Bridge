@@ -9,72 +9,14 @@ from backend.core.database import get_db
 from backend.models.control import Control
 from backend.models.framework import Framework
 from backend.models.incident import Incident
-from backend.schemas.demo import (
-    AlertContext,
-    DemoControlSuggestion,
-    DemoScanResponse,
-)
+from backend.schemas.demo import DemoControlSuggestion, DemoScanResponse
+from backend.services.alert_normalization import parse_alert as _parse_alert
 from backend.services.control_matching import MODEL, suggest_controls
 from backend.services.insights import analyze_event
 
 router = APIRouter(prefix="/demo", tags=["demo"])
 
 MAX_UPLOAD_BYTES = 256 * 1024
-DETAIL_KEYS = (
-    "srcip",
-    "dstip",
-    "srcuser",
-    "dstuser",
-    "attempts",
-    "program",
-    "action",
-    "status",
-    "reason",
-    "file",
-)
-
-
-def _as_dict(value: object) -> dict:
-    return value if isinstance(value, dict) else {}
-
-
-def _optional_int(value: object) -> int | None:
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return None
-
-
-def _parse_alert(alert: dict) -> AlertContext:
-    rule = _as_dict(alert.get("rule"))
-    agent = _as_dict(alert.get("agent"))
-    description = (
-        rule.get("description")
-        or alert.get("description")
-        or alert.get("message")
-        or ""
-    )
-    rule_id = rule.get("id") or alert.get("rule_id") or ""
-    level = rule.get("level") if "level" in rule else alert.get("rule_level")
-    data = _as_dict(alert.get("data"))
-    details = {
-        key: str(data[key]).strip()
-        for key in DETAIL_KEYS
-        if key in data and data[key] not in (None, "") and str(data[key]).strip()
-    }
-    if alert.get("location") and str(alert["location"]).strip():
-        details["location"] = str(alert["location"]).strip()
-
-    return AlertContext(
-        description=str(description).strip(),
-        rule_id=str(rule_id).strip() or None,
-        rule_level=_optional_int(level),
-        agent_id=str(agent.get("id") or alert.get("agent_id") or "").strip() or None,
-        agent_name=str(agent.get("name") or alert.get("agent_name") or "").strip()
-        or None,
-        timestamp=str(alert.get("timestamp") or "").strip() or None,
-        event_details=dict(list(details.items())[:6]),
-    )
 
 
 @router.post("/scan", response_model=DemoScanResponse)

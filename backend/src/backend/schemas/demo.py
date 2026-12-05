@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field
 
 
 class AlertContext(BaseModel):
+    wazuh_alert_id: str | None = None
     description: str
     rule_id: str | None = None
     rule_level: int | None = None

@@ -14,7 +14,8 @@ const navItems = [
   { label: "Security Alerts" },
   { label: "Incidents" },
   { label: "Frameworks" },
-  { label: "AI Control Mapping" },
+  { label: "AI GRC Analysis", href: "/ai-analysis" },
+  { label: "Scan History", href: "/scan-history" },
 ];
 
 function NavItem({

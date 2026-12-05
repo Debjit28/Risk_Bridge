@@ -240,6 +240,72 @@ def test_bolt_receives_context_and_top_controls(monkeypatch) -> None:
     ]
 
 
+def test_normal_top_level_alert_still_parses() -> None:
+    context = demo_api._parse_alert(ALERT)
+    assert context.description == "SSH brute force detected"
+    assert context.rule_id == "5501"
+    assert context.rule_level == 7
+    assert context.agent_name == "prod-db-server"
+
+
+def test_source_wrapped_alert_is_unwrapped() -> None:
+    wrapped = {"_index": "wazuh-alerts", "_source": ALERT}
+    context = demo_api._parse_alert(wrapped)
+    assert context.description == "SSH brute force detected"
+    assert context.rule_id == "5501"
+    assert context.agent_name == "prod-db-server"
+
+
+@pytest.mark.parametrize("source", ["bad", 123, None, []])
+def test_non_object_source_does_not_crash(source: object) -> None:
+    context = demo_api._parse_alert(
+        {"_source": source, "description": "Top-level fallback"}
+    )
+    assert context.description == "Top-level fallback"
+    assert context.rule_id is None
+    assert demo_api._parse_alert({"_source": source}).description == ""
+
+
+def test_windows_eventdata_whitelist_is_extracted() -> None:
+    payload = {
+        **ALERT,
+        "data": {
+            "win": {
+                "system": {"eventID": "4672", "channel": "Security"},
+                "eventdata": {
+                    "image": "C:\\Windows\\System32\\powershell.exe",
+                    "targetFilename": "C:\\Temp\\policy.ps1",
+                    "subjectUserName": "svc_account",
+                    "targetUserName": "root",
+                    "eventID": "4672",
+                    "sourceIp": "198.51.100.20",
+                    "destinationIp": "198.51.100.30",
+                    "arbitrarySecret": "do-not-forward",
+                },
+            }
+        },
+    }
+    details = demo_api._parse_alert(payload).event_details
+    assert details["image"].endswith("powershell.exe")
+    assert details["targetFilename"].endswith("policy.ps1")
+    assert details["subjectUserName"] == "svc_account"
+    assert details["targetUserName"] == "root"
+    assert details["eventID"] == "4672"
+    assert details["sourceIp"] == "198.51.100.20"
+    assert "arbitrarySecret" not in details
+    assert "channel" not in details
+
+
+def test_no_nvidia_call_without_usable_context(monkeypatch) -> None:
+    def forbidden(*args, **kwargs):
+        raise AssertionError("NVIDIA must not be called without usable context")
+
+    monkeypatch.setattr(demo_api, "suggest_controls", forbidden)
+    monkeypatch.setattr(demo_api, "analyze_event", forbidden)
+    response = post_json(make_client(FakeDB()), {"agent": {"name": "host"}})
+    assert response.status_code == 422
+
+
 def test_selected_event_details_are_extracted(monkeypatch) -> None:
     monkeypatch.setattr(
         demo_api, "suggest_controls", lambda *args, **kwargs: fake_ranked()

@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.alerts import router as alerts_router
+from backend.api.analysis import router as analysis_router
 from backend.api.auth import router as auth_router
 from backend.api.demo import router as demo_router
 from backend.api.frameworks import router as frameworks_router
@@ -29,6 +30,7 @@ app.include_router(alerts_router)
 app.include_router(incidents_router)
 app.include_router(demo_router)
 app.include_router(auth_router)
+app.include_router(analysis_router)
 
 
 @app.get("/")

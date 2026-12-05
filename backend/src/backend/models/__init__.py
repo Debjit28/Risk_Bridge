@@ -1,3 +1,4 @@
+from backend.models.analysis_scan import AnalysisScan
 from backend.models.control import Control
 from backend.models.control_mapping import ControlMapping
 from backend.models.framework import Framework
@@ -8,12 +9,13 @@ from backend.models.security_alert import SecurityAlert
 from backend.models.user import User
 
 __all__ = [
-    "Organization",
-    "User",
-    "SecurityAlert",
-    "Incident",
-    "Risk",
-    "Framework",
+    "AnalysisScan",
     "Control",
     "ControlMapping",
+    "Framework",
+    "Incident",
+    "Organization",
+    "Risk",
+    "SecurityAlert",
+    "User",
 ]
