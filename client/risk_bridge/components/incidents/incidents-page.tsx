@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { ScanReport } from "@/components/analysis/scan-report";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -12,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { protectedFetch } from "@/lib/api";
+import type { AnalysisScan } from "@/lib/analysis";
 import { cn } from "@/lib/utils";
 
 type IncidentRecord = {
@@ -46,6 +48,7 @@ export function IncidentsPage() {
   const [incidents, setIncidents] = useState<IncidentRecord[]>([]);
   const [selected, setSelected] = useState<IncidentRecord | null>(null);
   const [mappings, setMappings] = useState<MappingRecord[]>([]);
+  const [savedAnalysis, setSavedAnalysis] = useState<AnalysisScan | null>(null);
   const [loading, setLoading] = useState(true);
   const [mappingLoading, setMappingLoading] = useState(false);
   const [error, setError] = useState("");
@@ -75,8 +78,15 @@ export function IncidentsPage() {
   async function openIncident(incident: IncidentRecord) {
     setSelected(incident);
     setMappings([]);
+    setSavedAnalysis(null);
     setMappingLoading(true);
     try {
+      const analysisResponse = await protectedFetch(
+        `/incidents/${incident.id}/analysis`,
+      );
+      if (analysisResponse.ok) {
+        setSavedAnalysis((await analysisResponse.json()) as AnalysisScan | null);
+      }
       const response = await protectedFetch(
         `/incidents/${incident.id}/control-mappings`,
       );
@@ -101,7 +111,7 @@ export function IncidentsPage() {
         <h2 className="mt-2 font-sans text-2xl tracking-[-0.03em] text-ink-100">
           Incidents
         </h2>
-        <p className="mt-1 text-[12px] text-ink-500">
+        <p className="mt-1 text-[12px] text-ink-300">
           Human-confirmed incidents created from security alerts.
         </p>
       </div>
@@ -121,7 +131,7 @@ export function IncidentsPage() {
           <p className="font-sans text-[15px] text-ink-100">
             No incidents have been created yet.
           </p>
-          <p className="mt-2 text-[12px] text-ink-500">
+          <p className="mt-2 text-[12px] text-ink-300">
             Convert a security alert from the Alerts page to create one.
           </p>
         </section>
@@ -130,7 +140,7 @@ export function IncidentsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-ink-700 text-[10px] tracking-[0.12em] text-ink-500 uppercase">
+                <tr className="border-b border-ink-700 text-[10px] tracking-[0.12em] text-ink-300 uppercase">
                   <th className="px-5 py-3 font-medium">Incident</th>
                   <th className="px-5 py-3 font-medium">Severity</th>
                   <th className="px-5 py-3 font-medium">Status</th>
@@ -143,7 +153,7 @@ export function IncidentsPage() {
                   <tr key={incident.id} className="text-[12px]">
                     <td className="max-w-[340px] px-5 py-3.5">
                       <p className="truncate text-ink-200">{incident.title}</p>
-                      <p className="mt-0.5 truncate text-[11px] text-ink-500">
+                      <p className="mt-0.5 truncate text-[11px] text-ink-300">
                         {incident.description}
                       </p>
                     </td>
@@ -153,7 +163,7 @@ export function IncidentsPage() {
                       </Badge>
                     </td>
                     <td className="px-5 py-3.5 text-ink-400">{incident.status}</td>
-                    <td className="px-5 py-3.5 font-mono text-[10px] text-ink-500">
+                    <td className="px-5 py-3.5 font-mono text-[10px] text-ink-300">
                       {incident.alert_id?.slice(0, 8) ?? "—"}
                     </td>
                     <td className="px-5 py-3.5 text-right">
@@ -174,7 +184,7 @@ export function IncidentsPage() {
       )}
 
       <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-w-2xl border-ink-700 bg-[#161617] text-ink-100">
+        <DialogContent className="max-h-[88vh] max-w-4xl overflow-y-auto border-ink-700 bg-[#161617] text-ink-100">
           <DialogHeader>
             <DialogTitle className="font-sans text-lg text-ink-100">
               {selected?.title ?? "Incident details"}
@@ -190,12 +200,26 @@ export function IncidentsPage() {
                 <p>Status: {selected.status}</p>
                 <p>Alert: {selected.alert_id?.slice(0, 8) ?? "—"}</p>
               </div>
+              {mappingLoading ? (
+                <p className="text-[11px] text-ink-400">
+                  Loading saved analysis…
+                </p>
+              ) : savedAnalysis ? (
+                <ScanReport scan={savedAnalysis} incidentId={selected.id} />
+              ) : (
+                <div className="rounded-xl border border-ink-700 bg-ink-900 p-4">
+                  <p className="text-[12px] text-ink-300">
+                    No saved AI analysis is associated with this incident.
+                  </p>
+                </div>
+              )}
+
               <div className="rounded-xl border border-ink-700 bg-ink-900 p-4">
                 <p className="text-[10px] tracking-[0.14em] text-ink-400 uppercase">
-                  Control Mappings
+                  Persisted Control Mappings
                 </p>
                 {mappingLoading ? (
-                  <p className="mt-3 text-[11px] text-ink-500">Loading mappings…</p>
+                  <p className="mt-3 text-[11px] text-ink-300">Loading mappings…</p>
                 ) : mappings.length ? (
                   <div className="mt-3 space-y-2">
                     {mappings.map((mapping) => (
@@ -206,7 +230,7 @@ export function IncidentsPage() {
                         <p className="mt-1 text-[12px] text-ink-200">
                           {mapping.control_title}
                         </p>
-                        <p className="mt-1 text-[10px] text-ink-500">
+                        <p className="mt-1 text-[10px] text-ink-300">
                           {mapping.framework_name} {mapping.framework_version} ·{" "}
                           {mapping.status}
                         </p>
@@ -214,7 +238,7 @@ export function IncidentsPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-3 text-[11px] text-ink-500">
+                  <p className="mt-3 text-[11px] text-ink-300">
                     No control mappings for this incident.
                   </p>
                 )}

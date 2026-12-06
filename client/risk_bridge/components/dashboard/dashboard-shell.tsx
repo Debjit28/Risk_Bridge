@@ -106,7 +106,7 @@ export function DashboardShell({
               <div className="font-sans text-sm font-semibold text-ink-100">
                 RiskBridge
               </div>
-              <div className="mt-1 text-[9px] tracking-[0.18em] text-ink-500 uppercase">
+              <div className="mt-1 text-[9px] tracking-[0.18em] text-ink-300 uppercase">
                 GRC Intelligence
               </div>
             </div>
@@ -115,7 +115,7 @@ export function DashboardShell({
           <div className="mt-8 space-y-5">
             {navGroups.map((group) => (
               <div key={group.label}>
-                <p className="px-3 text-[9px] tracking-[0.22em] text-ink-500 uppercase">
+                <p className="px-3 text-[9px] tracking-[0.22em] text-ink-300 uppercase">
                   {group.label}
                 </p>
                 <nav className="mt-2 space-y-1">
@@ -152,7 +152,7 @@ export function DashboardShell({
               <h1 className="font-sans text-lg font-medium tracking-tight text-ink-100">
                 {title}
               </h1>
-              <p className="mt-0.5 text-[11px] text-ink-500">{subtitle}</p>
+              <p className="mt-0.5 text-[11px] text-ink-300">{subtitle}</p>
             </div>
             <div className="flex items-center gap-3">
               <div className="hidden items-center gap-2 rounded-full border border-ink-700 bg-ink-900 px-3 py-1.5 sm:flex">

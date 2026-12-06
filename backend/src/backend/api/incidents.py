@@ -4,13 +4,16 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.api.analysis import _to_response
 from backend.core.database import get_db
 from backend.core.security import get_current_db_user
+from backend.models.analysis_scan import AnalysisScan
 from backend.models.control import Control
 from backend.models.control_mapping import ControlMapping
 from backend.models.framework import Framework
 from backend.models.incident import Incident
 from backend.models.user import User
+from backend.schemas.analysis import AnalysisScanResponse
 from backend.schemas.incidents import (
     ControlMappingResponse,
     IncidentResponse,
@@ -63,6 +66,28 @@ def get_incident(
 ) -> Incident:
     """Return an incident only if it belongs to the current organization."""
     return _get_owned_incident(incident_id, current_user, db)
+
+
+@router.get("/{incident_id}/analysis", response_model=AnalysisScanResponse | None)
+def get_incident_analysis(
+    incident_id: uuid.UUID,
+    current_user: Annotated[User, Depends(get_current_db_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> AnalysisScanResponse | None:
+    """Return the saved AI analysis linked to this incident's source alert."""
+    incident = _get_owned_incident(incident_id, current_user, db)
+    if incident.alert_id is None:
+        return None
+    scan = (
+        db.query(AnalysisScan)
+        .filter(
+            AnalysisScan.organization_id == current_user.organization_id,
+            AnalysisScan.security_alert_id == incident.alert_id,
+        )
+        .order_by(AnalysisScan.created_at.desc())
+        .first()
+    )
+    return _to_response(scan, db) if scan is not None else None
 
 
 @router.post(

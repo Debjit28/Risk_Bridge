@@ -8,6 +8,7 @@ class RiskCreate(BaseModel):
     description: str = Field(min_length=1)
     likelihood: int = Field(ge=1, le=5)
     impact: int = Field(ge=1, le=5)
+    incident_id: uuid.UUID | None = None
 
 
 class RiskUpdate(BaseModel):
@@ -29,3 +30,4 @@ class RiskResponse(BaseModel):
     risk_score: int
     risk_level: str
     status: str | None = None
+    incident_id: uuid.UUID | None = None

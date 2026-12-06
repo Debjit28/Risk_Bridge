@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.database import get_db
 from backend.core.security import get_current_db_user
+from backend.models.incident import Incident
 from backend.models.risk import Risk
 from backend.models.user import User
 from backend.schemas.risk import RiskCreate, RiskResponse, RiskUpdate
@@ -22,6 +23,21 @@ def create_risk(
 ) -> Risk:
     """Create a risk owned by the current user's organization."""
     values = payload.model_dump()
+    incident_id = values.get("incident_id")
+    if incident_id is not None:
+        incident = (
+            db.query(Incident)
+            .filter(
+                Incident.id == incident_id,
+                Incident.organization_id == current_user.organization_id,
+            )
+            .first()
+        )
+        if incident is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Incident not found",
+            )
     score, level = assess_risk(values["likelihood"], values["impact"])
     risk = Risk(
         organization_id=current_user.organization_id,

@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
+import { RiskAssessmentDialog } from "@/components/risk/risk-assessment-dialog";
 import { Badge } from "@/components/ui/badge";
 import type { AnalysisScan } from "@/lib/analysis";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,7 @@ function StringList({
   items: string[];
   empty?: string;
 }) {
-  if (!items.length) return <p className="mt-3 text-[12px] text-ink-500">{empty}</p>;
+  if (!items.length) return <p className="mt-3 text-[12px] text-ink-300">{empty}</p>;
   return (
     <ul className="mt-3 space-y-2">
       {items.map((item, index) => (
@@ -67,7 +68,7 @@ function ActionGroup({ title, items }: { title: string; items: string[] }) {
             </li>
           ))
         ) : (
-          <li className="text-[11px] text-ink-500">Not provided.</li>
+          <li className="text-[11px] text-ink-300">Not provided.</li>
         )}
       </ol>
     </div>
@@ -78,7 +79,7 @@ function StatusBadge({ status }: { status: AnalysisScan["status"] }) {
   const styles: Record<AnalysisScan["status"], string> = {
     COMPLETED: "border-ink-500 bg-ink-700 text-ink-100!",
     PARTIAL: "border-ink-600 bg-ink-850 text-ink-300!",
-    FAILED: "border-ink-700 bg-ink-900 text-ink-500!",
+    FAILED: "border-ink-700 bg-ink-900 text-ink-300!",
   };
   return (
     <Badge
@@ -90,24 +91,59 @@ function StatusBadge({ status }: { status: AnalysisScan["status"] }) {
   );
 }
 
-export function ScanReport({ scan }: { scan: AnalysisScan }) {
+export function ScanReport({
+  scan,
+  incidentId = null,
+}: {
+  scan: AnalysisScan;
+  incidentId?: string | null;
+}) {
   const analysis = scan.analysis;
   const actions = analysis?.recommended_actions;
   const details = Object.entries(scan.alert.event_details ?? {});
+  const [assessOpen, setAssessOpen] = useState(false);
+
+  const summary = analysis?.business_summary?.trim() || scan.alert.description;
+  const firstSentence = summary.split(/[.!?]/)[0]?.trim() || summary;
+  const prefill = {
+    title: `Risk: ${firstSentence}`.slice(0, 255),
+    description: [
+      summary,
+      ...(analysis?.potential_business_impact ?? []).map((item) => `Potential impact: ${item}`),
+    ]
+      .join("\n")
+      .slice(0, 2000),
+    incident_id: incidentId,
+  };
 
   return (
     <div className="space-y-5">
       <div className="rb-glass flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
         <div>
-          <p className="text-[10px] text-ink-500">
+          <p className="text-[10px] text-ink-300">
             Scan {scan.id.slice(0, 8)} · {new Date(scan.created_at).toLocaleString()}
           </p>
           <p className="mt-1 font-sans text-[15px] text-ink-100">
             {scan.alert.description || `Rule ${scan.alert.rule_id ?? "unknown"}`}
           </p>
         </div>
-        <StatusBadge status={scan.status} />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setAssessOpen(true)}
+            className="rb-hover rounded-lg border border-sky-300/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-medium text-sky-100 hover:bg-sky-400/20"
+          >
+            Assess as Risk
+          </button>
+          <StatusBadge status={scan.status} />
+        </div>
       </div>
+
+      <RiskAssessmentDialog
+        open={assessOpen}
+        onOpenChange={setAssessOpen}
+        prefill={prefill}
+      />
 
       <Panel eyebrow="Executive summary" title="What Happened?">
         <p className="mt-3 text-[13px] leading-6 text-ink-200">
@@ -130,7 +166,7 @@ export function ScanReport({ scan }: { scan: AnalysisScan }) {
           items={analysis?.potential_business_impact ?? []}
           empty="No potential impact was generated for this scan."
         />
-        <p className="mt-4 text-[10px] leading-5 text-ink-500">
+        <p className="mt-4 text-[10px] leading-5 text-ink-300">
           These are potential, inferred outcomes — not confirmed business impact.
         </p>
       </Panel>
@@ -144,15 +180,18 @@ export function ScanReport({ scan }: { scan: AnalysisScan }) {
             items={actions?.prevent_recurrence ?? []}
           />
         </div>
-        <p className="mt-4 text-[10px] text-ink-500">
+        <p className="mt-4 text-[10px] text-ink-300">
           AI-assisted guidance — analyst review required.
         </p>
       </Panel>
 
       <Panel
         eyebrow="Framework connection"
-        title="Compliance / Framework Connection"
+        title="Relevant / Potentially Impacted Controls"
       >
+        <p className="mt-2 text-[10px] text-ink-400">
+          AI Suggested · Human Validation Required
+        </p>
         {scan.suggestions.length ? (
           <div className="mt-4 space-y-2">
             {scan.suggestions.map((item, index) => (
@@ -169,53 +208,50 @@ export function ScanReport({ scan }: { scan: AnalysisScan }) {
                   </div>
                   <Badge
                     variant="outline"
-                    className="h-5 border-ink-700 bg-ink-900 px-2 text-[9px] text-ink-400! uppercase"
+                    className="h-5 border-sky-300/20 bg-sky-400/10 px-2 text-[9px] text-sky-200! uppercase"
                   >
-                    Rank {index + 1}
+                    AI Suggested
                   </Badge>
                 </div>
-                <p className="mt-1 text-[10px] text-ink-500">
-                  {item.framework_name} {item.framework_version}
+                <p className="mt-1 text-[10px] text-ink-400">
+                  {item.framework_name} {item.framework_version} · Rank {index + 1}
                 </p>
-                <p className="mt-2 text-[11px] leading-5 text-ink-400">
+                <p className="mt-2 text-[11px] leading-5 text-ink-300">
                   {item.description}
-                </p>
-                <p className="mt-2 font-mono text-[10px] text-ink-300">
-                  Raw relevance: {item.logit.toFixed(2)}
                 </p>
               </div>
             ))}
           </div>
         ) : (
-          <p className="mt-3 text-[12px] text-ink-500">
+          <p className="mt-3 text-[12px] text-ink-300">
             No framework mappings were produced for this scan.
           </p>
         )}
-        <p className="mt-4 text-[10px] text-ink-500">{scan.note}</p>
+        <p className="mt-4 text-[10px] text-ink-300">{scan.note}</p>
       </Panel>
 
       <Panel eyebrow="Lower-level context" title="Technical Evidence">
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-ink-700 bg-ink-900 p-3">
-            <p className="text-[10px] text-ink-500">Rule</p>
+            <p className="text-[10px] text-ink-300">Rule</p>
             <p className="mt-1 font-mono text-[12px] text-ink-200">
               {scan.alert.rule_id ?? "—"}
             </p>
           </div>
           <div className="rounded-xl border border-ink-700 bg-ink-900 p-3">
-            <p className="text-[10px] text-ink-500">Rule level</p>
+            <p className="text-[10px] text-ink-300">Rule level</p>
             <p className="mt-1 font-mono text-[12px] text-ink-200">
               {scan.alert.rule_level ?? "—"}
             </p>
           </div>
           <div className="rounded-xl border border-ink-700 bg-ink-900 p-3">
-            <p className="text-[10px] text-ink-500">Agent</p>
+            <p className="text-[10px] text-ink-300">Agent</p>
             <p className="mt-1 font-mono text-[12px] text-ink-200">
               {scan.alert.agent_name ?? "—"}
             </p>
           </div>
           <div className="rounded-xl border border-ink-700 bg-ink-900 p-3">
-            <p className="text-[10px] text-ink-500">Timestamp</p>
+            <p className="text-[10px] text-ink-300">Timestamp</p>
             <p className="mt-1 font-mono text-[11px] text-ink-200">
               {scan.alert.timestamp ?? "—"}
             </p>
@@ -234,15 +270,24 @@ export function ScanReport({ scan }: { scan: AnalysisScan }) {
               ))}
             </div>
           ) : (
-            <p className="mt-3 text-[11px] text-ink-500">None provided.</p>
+            <p className="mt-3 text-[11px] text-ink-300">None provided.</p>
           )}
         </div>
         <div className="mt-3 rounded-xl border border-ink-700 bg-ink-900 p-4 text-[11px] text-ink-400">
           <p>Rerank model: {scan.rerank_model}</p>
           <p>Analysis model: {scan.analysis_model ?? "not available"}</p>
           <p>Candidates evaluated: {scan.candidates_evaluated}</p>
-          <p className="mt-1 text-ink-500">
-            Raw logits are ranking metadata, not probabilities.
+          {scan.suggestions.length ? (
+            <div className="mt-2 space-y-1">
+              {scan.suggestions.map((item, index) => (
+                <p key={`${item.control_code}-${index}`} className="font-mono text-[10px] text-ink-400">
+                  {item.control_code}: {item.logit.toFixed(2)}
+                </p>
+              ))}
+            </div>
+          ) : null}
+          <p className="mt-2 text-ink-400">
+            Raw logits are ranking metadata, not probabilities or compliance confidence.
           </p>
         </div>
       </Panel>
