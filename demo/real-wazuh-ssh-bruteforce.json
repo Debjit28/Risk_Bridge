@@ -1,0 +1,37 @@
+{
+  "agent": {
+    "id": "1041",
+    "ip": "10.0.0.125",
+    "name": "vpc-agent-centos-public"
+  },
+  "decoder": {
+    "name": "sshd",
+    "parent": "sshd"
+  },
+  "dstuser": "root",
+  "full_log": "Mar  5 18:26:34 vpc-agent-centos-public sshd[9549]: Failed password for root from 58.218.199.116 port 13982 ssh2",
+  "location": "/var/log/secure",
+  "manager": {
+    "name": "vpc-ossec-manager"
+  },
+  "program_name": "sshd",
+  "rule": {
+    "description": "Multiple authentication failures.",
+    "firedtimes": 349,
+    "frequency": 10,
+    "groups": [
+      "syslog",
+      "attacks",
+      "authentication_failures"
+    ],
+    "id": "40111",
+    "level": 10,
+    "pci_dss": [
+      "10.2.4",
+      "10.2.5"
+    ]
+  },
+  "srcip": "58.218.199.116",
+  "srcport": "13982",
+  "timestamp": "2017-03-05T10:26:59-0800"
+}

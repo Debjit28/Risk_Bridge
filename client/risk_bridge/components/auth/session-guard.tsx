@@ -42,7 +42,7 @@ export function SessionGuard({ children }: { children: ReactNode }) {
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#07080b] text-[12px] text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#101011] text-[12px] text-ink-400">
         Checking session…
       </div>
     );

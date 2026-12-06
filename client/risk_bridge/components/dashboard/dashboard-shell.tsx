@@ -58,15 +58,15 @@ function NavItem({
         "flex items-center justify-between rounded-lg px-3 py-2 text-[13px] transition-colors duration-200",
         compact ? "whitespace-nowrap" : "",
         active
-          ? "border border-sky-300/20 bg-sky-400/10 text-sky-100"
-          : "border border-transparent text-slate-400 hover:text-slate-200",
+          ? "border border-ink-600 bg-ink-800 text-ink-100"
+          : "border border-transparent text-ink-400 hover:text-ink-200",
       )}
     >
       <span className="flex items-center gap-2.5">
         <span
           className={cn(
             "size-1.5 rounded-full",
-            active ? "bg-sky-300" : "bg-white/15",
+            active ? "bg-ink-900" : "bg-ink-800",
           )}
         />
         {label}
@@ -95,21 +95,18 @@ export function DashboardShell({
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#07080b] text-slate-100">
-      <div className="rb-grid pointer-events-none absolute inset-0" />
-      <div className="rb-noise pointer-events-none absolute inset-0" />
-
+    <div className="relative min-h-screen overflow-hidden bg-[#101011] text-ink-100">
       <div className="relative z-10 flex min-h-screen">
-        <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-white/[0.07] bg-[#090b10]/80 px-4 py-5 backdrop-blur-xl lg:flex">
+        <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-ink-700 bg-[#101011]/80 px-4 py-5 lg:flex">
           <div className="flex items-center gap-3 px-2">
-            <div className="grid size-8 place-items-center rounded-lg border border-sky-300/25 bg-sky-400/10 text-sky-200">
-              <span className="font-heading text-[11px] font-bold">RB</span>
+            <div className="grid size-8 place-items-center rounded-lg border border-ink-600 bg-ink-800 text-ink-100">
+              <span className="font-sans text-[11px] font-bold">RB</span>
             </div>
             <div className="leading-none">
-              <div className="font-heading text-sm font-semibold text-white">
+              <div className="font-sans text-sm font-semibold text-ink-100">
                 RiskBridge
               </div>
-              <div className="mt-1 text-[9px] tracking-[0.18em] text-slate-500 uppercase">
+              <div className="mt-1 text-[9px] tracking-[0.18em] text-ink-500 uppercase">
                 GRC Intelligence
               </div>
             </div>
@@ -118,7 +115,7 @@ export function DashboardShell({
           <div className="mt-8 space-y-5">
             {navGroups.map((group) => (
               <div key={group.label}>
-                <p className="px-3 text-[9px] tracking-[0.22em] text-slate-600 uppercase">
+                <p className="px-3 text-[9px] tracking-[0.22em] text-ink-500 uppercase">
                   {group.label}
                 </p>
                 <nav className="mt-2 space-y-1">
@@ -134,14 +131,14 @@ export function DashboardShell({
             ))}
           </div>
 
-          <div className="mt-auto rounded-xl border border-white/[0.07] bg-white/[0.025] p-3">
+          <div className="mt-auto rounded-xl border border-ink-700 bg-ink-900 p-3">
             <Badge
               variant="outline"
-              className="h-5 border-sky-300/20 bg-sky-400/10 px-2 text-[9px] tracking-[0.12em] text-sky-200! uppercase"
+              className="h-5 border-ink-600 bg-ink-800 px-2 text-[9px] tracking-[0.12em] text-ink-100! uppercase"
             >
               MVP · AI-assisted GRC
             </Badge>
-            <div className="mt-2 space-y-1 text-[10px] leading-4 text-slate-400">
+            <div className="mt-2 space-y-1 text-[10px] leading-4 text-ink-400">
               <p>Live tenant data</p>
               <p>199 framework controls</p>
               <p>Human-controlled validation</p>
@@ -150,34 +147,34 @@ export function DashboardShell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] bg-[#090b10]/70 px-5 backdrop-blur-xl sm:px-8">
+          <header className="flex h-16 shrink-0 items-center justify-between border-b border-ink-700 bg-[#101011]/70 px-5 sm:px-8">
             <div>
-              <h1 className="font-heading text-lg font-medium tracking-tight text-white">
+              <h1 className="font-sans text-lg font-medium tracking-tight text-ink-100">
                 {title}
               </h1>
-              <p className="mt-0.5 text-[11px] text-slate-500">{subtitle}</p>
+              <p className="mt-0.5 text-[11px] text-ink-500">{subtitle}</p>
             </div>
             <div className="flex items-center gap-3">
-              <div className="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 sm:flex">
-                <span className="size-1.5 rounded-full bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.7)]" />
-                <span className="text-[11px] text-slate-400">
+              <div className="hidden items-center gap-2 rounded-full border border-ink-700 bg-ink-900 px-3 py-1.5 sm:flex">
+                <span className="size-1.5 rounded-full bg-ink-900" />
+                <span className="text-[11px] text-ink-400">
                   System operational
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="rb-hover rounded-lg border border-white/[0.1] bg-white/[0.035] px-3 py-1.5 text-[11px] text-slate-300 hover:border-sky-300/25"
+                className="rb-hover rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-[11px] text-ink-300 hover:border-ink-600"
               >
                 Sign Out
               </button>
-              <div className="grid size-8 place-items-center rounded-full border border-white/[0.1] bg-white/[0.04] font-heading text-[11px] text-slate-200">
+              <div className="grid size-8 place-items-center rounded-full border border-ink-700 bg-ink-900 font-sans text-[11px] text-ink-200">
                 AN
               </div>
             </div>
           </header>
 
-          <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-white/[0.07] px-5 py-2.5 lg:hidden">
+          <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-ink-700 px-5 py-2.5 lg:hidden">
             {navGroups.flatMap((group) =>
               group.items.map((item) => (
                 <NavItem

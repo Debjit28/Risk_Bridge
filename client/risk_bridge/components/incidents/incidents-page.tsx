@@ -35,10 +35,10 @@ type MappingRecord = {
 };
 
 function severityStyle(value: string): string {
-  if (value === "CRITICAL") return "border-rose-300/20 bg-rose-400/10 text-rose-100!";
-  if (value === "HIGH") return "border-amber-300/20 bg-amber-400/10 text-amber-100!";
-  if (value === "MEDIUM") return "border-sky-300/20 bg-sky-400/10 text-sky-200!";
-  return "border-white/10 bg-white/[0.03] text-slate-300!";
+  if (value === "CRITICAL") return "border-ink-600 bg-ink-800 text-ink-100!";
+  if (value === "HIGH") return "border-ink-600 bg-ink-800 text-ink-100!";
+  if (value === "MEDIUM") return "border-ink-600 bg-ink-800 text-ink-100!";
+  return "border-ink-700 bg-ink-900 text-ink-300!";
 }
 
 export function IncidentsPage() {
@@ -95,33 +95,33 @@ export function IncidentsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-[9px] tracking-[0.22em] text-sky-300/80 uppercase">
+        <p className="text-[9px] tracking-[0.22em] text-ink-100 uppercase">
           Security
         </p>
-        <h2 className="mt-2 font-heading text-2xl tracking-[-0.03em] text-white">
+        <h2 className="mt-2 font-sans text-2xl tracking-[-0.03em] text-ink-100">
           Incidents
         </h2>
-        <p className="mt-1 text-[12px] text-slate-500">
+        <p className="mt-1 text-[12px] text-ink-500">
           Human-confirmed incidents created from security alerts.
         </p>
       </div>
 
       {error ? (
-        <section className="rounded-2xl border border-rose-300/20 bg-rose-400/[0.05] p-5 text-[12px] text-rose-100">
+        <section className="rounded-2xl border border-ink-600 bg-ink-900 p-5 text-[12px] text-ink-100">
           {error}
         </section>
       ) : null}
 
       {loading ? (
-        <section className="rb-glass rounded-2xl p-10 text-center text-[12px] text-slate-400">
+        <section className="rb-glass rounded-2xl p-10 text-center text-[12px] text-ink-400">
           Loading incidents…
         </section>
       ) : incidents.length === 0 ? (
         <section className="rb-glass rounded-2xl p-12 text-center">
-          <p className="font-heading text-[15px] text-slate-100">
+          <p className="font-sans text-[15px] text-ink-100">
             No incidents have been created yet.
           </p>
-          <p className="mt-2 text-[12px] text-slate-500">
+          <p className="mt-2 text-[12px] text-ink-500">
             Convert a security alert from the Alerts page to create one.
           </p>
         </section>
@@ -130,7 +130,7 @@ export function IncidentsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-white/[0.07] text-[10px] tracking-[0.12em] text-slate-500 uppercase">
+                <tr className="border-b border-ink-700 text-[10px] tracking-[0.12em] text-ink-500 uppercase">
                   <th className="px-5 py-3 font-medium">Incident</th>
                   <th className="px-5 py-3 font-medium">Severity</th>
                   <th className="px-5 py-3 font-medium">Status</th>
@@ -138,12 +138,12 @@ export function IncidentsPage() {
                   <th className="px-5 py-3 text-right font-medium">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-ink-700">
                 {incidents.map((incident) => (
                   <tr key={incident.id} className="text-[12px]">
                     <td className="max-w-[340px] px-5 py-3.5">
-                      <p className="truncate text-slate-200">{incident.title}</p>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                      <p className="truncate text-ink-200">{incident.title}</p>
+                      <p className="mt-0.5 truncate text-[11px] text-ink-500">
                         {incident.description}
                       </p>
                     </td>
@@ -152,15 +152,15 @@ export function IncidentsPage() {
                         {incident.severity}
                       </Badge>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-400">{incident.status}</td>
-                    <td className="px-5 py-3.5 font-mono text-[10px] text-slate-500">
+                    <td className="px-5 py-3.5 text-ink-400">{incident.status}</td>
+                    <td className="px-5 py-3.5 font-mono text-[10px] text-ink-500">
                       {incident.alert_id?.slice(0, 8) ?? "—"}
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <button
                         type="button"
                         onClick={() => void openIncident(incident)}
-                        className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] text-slate-300 hover:border-sky-300/25"
+                        className="rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-[11px] text-ink-300 hover:border-ink-600"
                       >
                         View
                       </button>
@@ -174,39 +174,39 @@ export function IncidentsPage() {
       )}
 
       <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-w-2xl border-white/10 bg-[#0d1016] text-slate-100">
+        <DialogContent className="max-w-2xl border-ink-700 bg-[#161617] text-ink-100">
           <DialogHeader>
-            <DialogTitle className="font-heading text-lg text-white">
+            <DialogTitle className="font-sans text-lg text-ink-100">
               {selected?.title ?? "Incident details"}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-slate-400">
+            <DialogDescription className="text-[12px] text-ink-400">
               {selected?.description}
             </DialogDescription>
           </DialogHeader>
           {selected ? (
             <div className="space-y-4">
-              <div className="grid gap-2 text-[11px] text-slate-400 sm:grid-cols-3">
+              <div className="grid gap-2 text-[11px] text-ink-400 sm:grid-cols-3">
                 <p>Severity: {selected.severity}</p>
                 <p>Status: {selected.status}</p>
                 <p>Alert: {selected.alert_id?.slice(0, 8) ?? "—"}</p>
               </div>
-              <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
-                <p className="text-[10px] tracking-[0.14em] text-slate-400 uppercase">
+              <div className="rounded-xl border border-ink-700 bg-ink-900 p-4">
+                <p className="text-[10px] tracking-[0.14em] text-ink-400 uppercase">
                   Control Mappings
                 </p>
                 {mappingLoading ? (
-                  <p className="mt-3 text-[11px] text-slate-500">Loading mappings…</p>
+                  <p className="mt-3 text-[11px] text-ink-500">Loading mappings…</p>
                 ) : mappings.length ? (
                   <div className="mt-3 space-y-2">
                     {mappings.map((mapping) => (
-                      <div key={mapping.id} className="rounded-lg border border-white/[0.06] bg-[#0d1016]/70 p-3">
-                        <p className="font-mono text-[11px] text-sky-200">
+                      <div key={mapping.id} className="rounded-lg border border-ink-700 bg-[#161617]/70 p-3">
+                        <p className="font-mono text-[11px] text-ink-100">
                           {mapping.control_code}
                         </p>
-                        <p className="mt-1 text-[12px] text-slate-200">
+                        <p className="mt-1 text-[12px] text-ink-200">
                           {mapping.control_title}
                         </p>
-                        <p className="mt-1 text-[10px] text-slate-500">
+                        <p className="mt-1 text-[10px] text-ink-500">
                           {mapping.framework_name} {mapping.framework_version} ·{" "}
                           {mapping.status}
                         </p>
@@ -214,7 +214,7 @@ export function IncidentsPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="mt-3 text-[11px] text-slate-600">
+                  <p className="mt-3 text-[11px] text-ink-500">
                     No control mappings for this incident.
                   </p>
                 )}
@@ -223,7 +223,7 @@ export function IncidentsPage() {
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
-                  className="rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-[12px] text-slate-300"
+                  className="rounded-lg border border-ink-700 bg-ink-900 px-4 py-2 text-[12px] text-ink-300"
                 >
                   Close
                 </button>

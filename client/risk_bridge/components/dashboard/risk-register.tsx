@@ -54,10 +54,10 @@ async function errorDetail(response: Response): Promise<string> {
 
 function LevelBadge({ level }: { level: string }) {
   const styles: Record<string, string> = {
-    LOW: "border-white/10 bg-white/[0.03] text-slate-300!",
-    MEDIUM: "border-sky-300/20 bg-sky-400/10 text-sky-200!",
-    HIGH: "border-amber-300/20 bg-amber-400/10 text-amber-100!",
-    CRITICAL: "border-rose-300/20 bg-rose-400/10 text-rose-100!",
+    LOW: "border-ink-700 bg-ink-900 text-ink-400!",
+    MEDIUM: "border-ink-600 bg-ink-850 text-ink-300!",
+    HIGH: "border-ink-500 bg-ink-700 text-ink-100!",
+    CRITICAL: "border-ink-400 bg-ink-600 text-ink-100!",
   };
   return (
     <Badge
@@ -214,48 +214,48 @@ export function RiskRegister() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[9px] tracking-[0.22em] text-sky-300/80 uppercase">
+          <p className="text-[9px] tracking-[0.22em] text-ink-100 uppercase">
             Risk management
           </p>
-          <h2 className="mt-2 font-heading text-2xl tracking-[-0.03em] text-white">
+          <h2 className="mt-2 font-sans text-2xl tracking-[-0.03em] text-ink-100">
             Risk Register
           </h2>
-          <p className="mt-1 text-[12px] text-slate-500">
+          <p className="mt-1 text-[12px] text-ink-500">
             Tenant-scoped risks assessed with the documented 5×5 matrix.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="rb-hover rounded-xl border border-sky-300/30 bg-sky-400/90 px-5 py-2.5 text-[12px] font-semibold text-[#06121c] hover:bg-sky-300"
+          className="rb-hover rounded-xl border border-ink-600 bg-ink-200 px-5 py-2.5 text-[12px] font-semibold text-[#101011] hover:bg-ink-900"
         >
           New Risk
         </button>
       </div>
 
       {error ? (
-        <section className="rounded-2xl border border-rose-300/20 bg-rose-400/[0.05] p-5 text-[12px] text-rose-100">
+        <section className="rounded-2xl border border-ink-600 bg-ink-900 p-5 text-[12px] text-ink-100">
           {error}
         </section>
       ) : null}
 
       <section className="rb-glass rounded-2xl p-5">
         {loading ? (
-          <p className="py-10 text-center text-[12px] text-slate-400">
+          <p className="py-10 text-center text-[12px] text-ink-400">
             Loading risks…
           </p>
         ) : sortedRisks.length === 0 ? (
           <div className="py-14 text-center">
-            <p className="font-heading text-[15px] text-slate-100">
+            <p className="font-sans text-[15px] text-ink-100">
               No risks have been assessed yet.
             </p>
-            <p className="mt-2 text-[12px] text-slate-500">
+            <p className="mt-2 text-[12px] text-ink-500">
               Assess a risk to see it here.
             </p>
             <button
               type="button"
               onClick={openCreate}
-              className="rb-hover mt-5 rounded-lg border border-sky-300/25 bg-sky-400/10 px-4 py-2 text-[12px] text-sky-100 hover:border-sky-300/45"
+              className="rb-hover mt-5 rounded-lg border border-ink-600 bg-ink-800 px-4 py-2 text-[12px] text-ink-100 hover:border-ink-600"
             >
               Create your first risk
             </button>
@@ -264,7 +264,7 @@ export function RiskRegister() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-white/[0.07] text-[10px] tracking-[0.12em] text-slate-500 uppercase">
+                <tr className="border-b border-ink-700 text-[10px] tracking-[0.12em] text-ink-500 uppercase">
                   <th className="pb-3 font-medium">Risk</th>
                   <th className="pb-3 font-medium">Likelihood</th>
                   <th className="pb-3 font-medium">Impact</th>
@@ -273,25 +273,25 @@ export function RiskRegister() {
                   <th className="pb-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+              <tbody className="divide-y divide-ink-700">
                 {sortedRisks.map((risk) => (
                   <tr key={risk.id} className="text-[12px]">
                     <td className="max-w-[280px] py-3.5 pr-4">
-                      <p className="font-medium text-slate-100">{risk.title}</p>
+                      <p className="font-medium text-ink-100">{risk.title}</p>
                       <p
-                        className="mt-0.5 truncate text-[11px] text-slate-500"
+                        className="mt-0.5 truncate text-[11px] text-ink-500"
                         title={risk.description}
                       >
                         {risk.description}
                       </p>
                     </td>
-                    <td className="py-3.5 text-slate-300">
+                    <td className="py-3.5 text-ink-300">
                       {risk.likelihood} — {LIKELIHOOD_LABELS[risk.likelihood]}
                     </td>
-                    <td className="py-3.5 text-slate-300">
+                    <td className="py-3.5 text-ink-300">
                       {risk.impact} — {IMPACT_LABELS[risk.impact]}
                     </td>
-                    <td className="py-3.5 font-mono text-sky-200">
+                    <td className="py-3.5 font-mono text-ink-100">
                       {risk.risk_score}
                     </td>
                     <td className="py-3.5">
@@ -302,14 +302,14 @@ export function RiskRegister() {
                         <button
                           type="button"
                           onClick={() => openEdit(risk)}
-                          className="rb-hover rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-[11px] text-slate-300 hover:border-sky-300/25"
+                          className="rb-hover rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-[11px] text-ink-300 hover:border-ink-600"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmRisk(risk)}
-                          className="rb-hover rounded-lg border border-rose-300/15 bg-rose-400/[0.05] px-3 py-1.5 text-[11px] text-rose-100 hover:border-rose-300/35"
+                          className="rb-hover rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-[11px] text-ink-100 hover:border-ink-600"
                         >
                           Delete
                         </button>
@@ -324,41 +324,41 @@ export function RiskRegister() {
       </section>
 
       <section className="rb-glass rounded-2xl p-5">
-        <p className="text-[9px] tracking-[0.22em] text-sky-300/80 uppercase">
+        <p className="text-[9px] tracking-[0.22em] text-ink-100 uppercase">
           Risk methodology
         </p>
-        <p className="mt-3 font-heading text-[14px] text-white">
+        <p className="mt-3 font-sans text-[14px] text-ink-100">
           Risk Score = Likelihood × Impact
         </p>
-        <p className="mt-2 text-[12px] leading-5 text-slate-400">
+        <p className="mt-2 text-[12px] leading-5 text-ink-400">
           Likelihood represents how likely the risk scenario is to occur. Impact
           represents the severity of business consequences if it occurs. These
           are RiskBridge&apos;s documented MVP assessment bands; the backend
           calculates the final score and level.
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-slate-300">
+          <span className="rounded-lg border border-ink-700 bg-ink-900 px-3 py-1.5 text-ink-300">
             1–4 LOW
           </span>
-          <span className="rounded-lg border border-sky-300/20 bg-sky-400/10 px-3 py-1.5 text-sky-200">
+          <span className="rounded-lg border border-ink-600 bg-ink-800 px-3 py-1.5 text-ink-100">
             5–9 MEDIUM
           </span>
-          <span className="rounded-lg border border-amber-300/20 bg-amber-400/10 px-3 py-1.5 text-amber-100">
+          <span className="rounded-lg border border-ink-600 bg-ink-800 px-3 py-1.5 text-ink-100">
             10–16 HIGH
           </span>
-          <span className="rounded-lg border border-rose-300/20 bg-rose-400/10 px-3 py-1.5 text-rose-100">
+          <span className="rounded-lg border border-ink-600 bg-ink-800 px-3 py-1.5 text-ink-100">
             17–25 CRITICAL
           </span>
         </div>
       </section>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-lg border-white/10 bg-[#0d1016] text-slate-100">
+        <DialogContent className="max-w-lg border-ink-700 bg-[#161617] text-ink-100">
           <DialogHeader>
-            <DialogTitle className="font-heading text-lg text-white">
+            <DialogTitle className="font-sans text-lg text-ink-100">
               {editing ? "Edit risk" : "New risk"}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-slate-400">
+            <DialogDescription className="text-[12px] text-ink-400">
               Assess likelihood and impact. The backend calculates the final
               score and level.
             </DialogDescription>
@@ -368,7 +368,7 @@ export function RiskRegister() {
             <div>
               <label
                 htmlFor="risk-title"
-                className="text-[11px] tracking-[0.08em] text-slate-400 uppercase"
+                className="text-[11px] tracking-[0.08em] text-ink-400 uppercase"
               >
                 Title
               </label>
@@ -379,14 +379,14 @@ export function RiskRegister() {
                 onChange={(event) =>
                   setForm({ ...form, title: event.target.value })
                 }
-                className="mt-2 w-full rounded-xl border border-white/[0.1] bg-white/[0.035] px-4 py-3 text-[13px] text-slate-100 outline-none focus:border-sky-300/40"
+                className="mt-2 w-full rounded-xl border border-ink-700 bg-ink-900 px-4 py-3 text-[13px] text-ink-100 outline-none focus:border-ink-600"
               />
             </div>
 
             <div>
               <label
                 htmlFor="risk-description"
-                className="text-[11px] tracking-[0.08em] text-slate-400 uppercase"
+                className="text-[11px] tracking-[0.08em] text-ink-400 uppercase"
               >
                 Description
               </label>
@@ -398,7 +398,7 @@ export function RiskRegister() {
                 onChange={(event) =>
                   setForm({ ...form, description: event.target.value })
                 }
-                className="mt-2 w-full rounded-xl border border-white/[0.1] bg-white/[0.035] px-4 py-3 text-[13px] text-slate-100 outline-none focus:border-sky-300/40"
+                className="mt-2 w-full rounded-xl border border-ink-700 bg-ink-900 px-4 py-3 text-[13px] text-ink-100 outline-none focus:border-ink-600"
               />
             </div>
 
@@ -406,7 +406,7 @@ export function RiskRegister() {
               <div>
                 <label
                   htmlFor="risk-likelihood"
-                  className="text-[11px] tracking-[0.08em] text-slate-400 uppercase"
+                  className="text-[11px] tracking-[0.08em] text-ink-400 uppercase"
                 >
                   Likelihood
                 </label>
@@ -416,7 +416,7 @@ export function RiskRegister() {
                   onChange={(event) =>
                     setForm({ ...form, likelihood: Number(event.target.value) })
                   }
-                  className="mt-2 w-full rounded-xl border border-white/[0.1] bg-[#11141b] px-4 py-3 text-[13px] text-slate-100 outline-none focus:border-sky-300/40"
+                  className="mt-2 w-full rounded-xl border border-ink-700 bg-[#1b1b1d] px-4 py-3 text-[13px] text-ink-100 outline-none focus:border-ink-600"
                 >
                   {Object.entries(LIKELIHOOD_LABELS).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -428,7 +428,7 @@ export function RiskRegister() {
               <div>
                 <label
                   htmlFor="risk-impact"
-                  className="text-[11px] tracking-[0.08em] text-slate-400 uppercase"
+                  className="text-[11px] tracking-[0.08em] text-ink-400 uppercase"
                 >
                   Impact
                 </label>
@@ -438,7 +438,7 @@ export function RiskRegister() {
                   onChange={(event) =>
                     setForm({ ...form, impact: Number(event.target.value) })
                   }
-                  className="mt-2 w-full rounded-xl border border-white/[0.1] bg-[#11141b] px-4 py-3 text-[13px] text-slate-100 outline-none focus:border-sky-300/40"
+                  className="mt-2 w-full rounded-xl border border-ink-700 bg-[#1b1b1d] px-4 py-3 text-[13px] text-ink-100 outline-none focus:border-ink-600"
                 >
                   {Object.entries(IMPACT_LABELS).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -449,16 +449,16 @@ export function RiskRegister() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-sky-300/15 bg-sky-400/[0.05] p-3 text-[12px] text-slate-200">
+            <div className="rounded-xl border border-ink-700 bg-ink-900 p-3 text-[12px] text-ink-200">
               Preview only — backend remains authoritative
-              <p className="mt-1 font-mono text-[12px] text-sky-200">
+              <p className="mt-1 font-mono text-[12px] text-ink-100">
                 Likelihood {form.likelihood} × Impact {form.impact} ={" "}
                 {previewScore} · {previewLevel}
               </p>
             </div>
 
             {formError ? (
-              <div className="rounded-xl border border-rose-300/20 bg-rose-400/[0.05] p-3 text-[12px] text-rose-100">
+              <div className="rounded-xl border border-ink-600 bg-ink-900 p-3 text-[12px] text-ink-100">
                 {formError}
               </div>
             ) : null}
@@ -467,14 +467,14 @@ export function RiskRegister() {
               <button
                 type="button"
                 onClick={() => setDialogOpen(false)}
-                className="rb-hover rounded-lg border border-white/[0.1] bg-white/[0.03] px-4 py-2 text-[12px] text-slate-300"
+                className="rb-hover rounded-lg border border-ink-700 bg-ink-900 px-4 py-2 text-[12px] text-ink-300"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="rb-hover rounded-lg border border-sky-300/30 bg-sky-400/90 px-4 py-2 text-[12px] font-semibold text-[#06121c] disabled:opacity-60"
+                className="rb-hover rounded-lg border border-ink-600 bg-ink-200 px-4 py-2 text-[12px] font-semibold text-[#101011] disabled:opacity-60"
               >
                 {saving ? "Saving…" : editing ? "Save changes" : "Create risk"}
               </button>
@@ -489,23 +489,23 @@ export function RiskRegister() {
           if (!open) setConfirmRisk(null);
         }}
       >
-        <AlertDialogContent className="border-white/10 bg-[#0d1016] text-slate-100">
+        <AlertDialogContent className="border-ink-700 bg-[#161617] text-ink-100">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-heading text-base text-white">
+            <AlertDialogTitle className="font-sans text-base text-ink-100">
               Delete this risk?
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-[12px] text-slate-400">
+            <AlertDialogDescription className="text-[12px] text-ink-400">
               {confirmRisk?.title} will be removed from the tenant-scoped risk
               register. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel className="border-white/10 bg-white/[0.03] text-slate-300">
+            <AlertDialogCancel className="border-ink-700 bg-ink-900 text-ink-300">
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => void deleteRisk()}
-              className="border-rose-300/20 bg-rose-400/15 text-rose-100"
+              className="border-ink-600 bg-ink-800 text-ink-100"
             >
               Delete
             </AlertDialogAction>
