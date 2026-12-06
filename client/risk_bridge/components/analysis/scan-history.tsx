@@ -136,7 +136,7 @@ export function ScanHistory() {
                   <th className="px-5 py-3 font-medium">Event</th>
                   <th className="px-5 py-3 font-medium">Rule</th>
                   <th className="px-5 py-3 font-medium">Agent</th>
-                  <th className="px-5 py-3 font-medium">Suggestions</th>
+                  <th className="px-5 py-3 font-medium">AI CONTROL MATCHES</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                 </tr>
               </thead>

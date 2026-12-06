@@ -112,11 +112,11 @@ export function RiskAssessmentDialog({
       <DialogContent className="max-w-xl border-white/10 bg-[#0d1016] text-slate-100">
         <DialogHeader>
           <DialogTitle className="font-heading text-lg text-white">
-            Assess as Risk
+            Human Risk Assessment
           </DialogTitle>
           <DialogDescription className="text-[12px] text-slate-300">
-            You decide Likelihood and Impact. RiskBridge calculates the final
-            score and level on the server.
+            You select Likelihood and Impact. RiskBridge calculates the final
+            Score and Level using the documented 5×5 methodology.
           </DialogDescription>
         </DialogHeader>
 
@@ -200,7 +200,7 @@ export function RiskAssessmentDialog({
                   htmlFor="assess-likelihood"
                   className="text-[11px] tracking-[0.08em] text-slate-300 uppercase"
                 >
-                  Likelihood — your assessment
+                  Likelihood — Analyst Assessment
                 </label>
                 <select
                   id="assess-likelihood"
@@ -223,7 +223,7 @@ export function RiskAssessmentDialog({
                   htmlFor="assess-impact"
                   className="text-[11px] tracking-[0.08em] text-slate-300 uppercase"
                 >
-                  Impact — your assessment
+                  Impact — Analyst Assessment
                 </label>
                 <select
                   id="assess-impact"
@@ -243,7 +243,7 @@ export function RiskAssessmentDialog({
               </div>
             </div>
             <div className="rounded-xl border border-sky-300/15 bg-sky-400/[0.05] p-3 text-[12px] text-slate-200">
-              Preview only — backend remains authoritative
+              Preview only — backend calculation remains authoritative
               <p className="mt-1 font-mono text-[12px] text-sky-200">
                 {likelihood ?? "—"} × {impact ?? "—"} = {previewScore ?? "—"} · {previewLevel}
               </p>

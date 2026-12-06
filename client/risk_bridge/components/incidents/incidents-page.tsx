@@ -322,9 +322,10 @@ export function IncidentsPage() {
               </div>
 
               <div className="rounded-xl border border-ink-700 bg-ink-900 p-4">
-                <p className="text-[10px] tracking-[0.14em] text-ink-300 uppercase">Risk Assessment</p>
+                <p className="text-[10px] tracking-[0.14em] text-ink-300 uppercase">Human Risk Assessment</p>
                 {riskForSelected ? (
                   <div className="mt-3 space-y-1 text-[12px] text-ink-200">
+                    <p className="text-[10px] tracking-[0.12em] text-sky-300 uppercase">Analyst Assessed</p>
                     <p>Likelihood: {riskForSelected.likelihood} — {LIKELIHOOD_LABELS[riskForSelected.likelihood]}</p>
                     <p>Impact: {riskForSelected.impact} — {IMPACT_LABELS[riskForSelected.impact]}</p>
                     <p>Score: {riskForSelected.risk_score}</p>
@@ -336,7 +337,10 @@ export function IncidentsPage() {
                   </div>
                 ) : (
                   <>
-                    <p className="mt-3 text-[12px] text-ink-300">No risk assessment has been completed.</p>
+                    <p className="mt-3 text-[12px] font-medium text-ink-100">Human Risk Assessment Required</p>
+                    <p className="mt-1 text-[11px] leading-5 text-ink-300">
+                      AI does not assign the final risk level. Select Likelihood and Impact to assess this incident.
+                    </p>
                     {selected.status !== "RESOLVED" ? (
                       <button
                         type="button"
