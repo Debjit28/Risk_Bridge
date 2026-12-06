@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from backend.core.database import get_db
@@ -20,10 +20,12 @@ def create_risk(
     payload: RiskCreate,
     current_user: Annotated[User, Depends(get_current_db_user)],
     db: Annotated[Session, Depends(get_db)],
+    response: Response,
 ) -> Risk:
-    """Create a risk owned by the current user's organization."""
+    """Create a risk, or update the single incident-linked assessment."""
     values = payload.model_dump()
     incident_id = values.get("incident_id")
+    incident: Incident | None = None
     if incident_id is not None:
         incident = (
             db.query(Incident)
@@ -31,6 +33,7 @@ def create_risk(
                 Incident.id == incident_id,
                 Incident.organization_id == current_user.organization_id,
             )
+            .with_for_update()
             .first()
         )
         if incident is None:
@@ -38,7 +41,45 @@ def create_risk(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Incident not found",
             )
+
     score, level = assess_risk(values["likelihood"], values["impact"])
+
+    if incident is not None:
+        existing = (
+            db.query(Risk)
+            .filter(
+                Risk.incident_id == incident.id,
+                Risk.organization_id == current_user.organization_id,
+            )
+            .first()
+        )
+        if existing is not None:
+            existing.title = values["title"]
+            existing.description = values["description"]
+            existing.likelihood = values["likelihood"]
+            existing.impact = values["impact"]
+            existing.risk_score = score
+            existing.risk_level = level
+            if incident.status != "RESOLVED":
+                incident.status = "ACTIVE"
+            db.commit()
+            db.refresh(existing)
+            response.status_code = status.HTTP_200_OK
+            return existing
+
+        risk = Risk(
+            organization_id=current_user.organization_id,
+            risk_score=score,
+            risk_level=level,
+            **values,
+        )
+        db.add(risk)
+        if incident.status != "RESOLVED":
+            incident.status = "ACTIVE"
+        db.commit()
+        db.refresh(risk)
+        return risk
+
     risk = Risk(
         organization_id=current_user.organization_id,
         risk_score=score,

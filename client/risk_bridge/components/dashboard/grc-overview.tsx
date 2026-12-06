@@ -90,10 +90,10 @@ export function GrcOverview() {
   }
 
   const cards = [
-    { label: "Total Risks", value: metrics.risks.total, href: "/risks" },
-    { label: "Critical Risks", value: metrics.risks.critical, href: "/risks" },
-    { label: "Security Alerts", value: metrics.security.alerts, href: "/alerts" },
-    { label: "Incidents", value: metrics.security.incidents, href: "/incidents" },
+    { label: "Active Incidents", value: metrics.security.active_incidents ?? 0, href: "/incidents" },
+    { label: "Critical Active Risks", value: metrics.risks.active_critical ?? 0, href: "/risk-matrix" },
+    { label: "Open Security Alerts", value: metrics.security.open_alerts ?? metrics.security.alerts, href: "/alerts" },
+    { label: "Resolved Incidents", value: metrics.security.resolved_incidents ?? 0, href: "/incidents" },
   ];
 
   return (
@@ -167,7 +167,7 @@ export function GrcOverview() {
       </Panel>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <Panel eyebrow="Risk analysis" title="Risks by severity">
+        <Panel eyebrow="Risk analysis" title="Active Incidents by Risk Level">
           <div className="mt-4 flex h-56 items-stretch gap-3">
             {metrics.risk_distribution.map((item) => {
               const max = Math.max(1, ...metrics.risk_distribution.map((d) => d.count));
@@ -193,7 +193,7 @@ export function GrcOverview() {
 
         <Panel
           eyebrow="Risk assessment"
-          title="5×5 Risk Matrix"
+          title="Active Risk Matrix"
           action={
             <Link href="/risk-matrix" className="text-[11px] text-ink-100 hover:underline">
               Open matrix

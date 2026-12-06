@@ -1,4 +1,5 @@
 import uuid
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -16,6 +17,7 @@ from backend.models.user import User
 from backend.schemas.analysis import AnalysisScanResponse
 from backend.schemas.incidents import (
     ControlMappingResponse,
+    IncidentResolve,
     IncidentResponse,
     SuggestedControlResponse,
 )
@@ -66,6 +68,30 @@ def get_incident(
 ) -> Incident:
     """Return an incident only if it belongs to the current organization."""
     return _get_owned_incident(incident_id, current_user, db)
+
+
+@router.post("/{incident_id}/resolve", response_model=IncidentResponse)
+def resolve_incident(
+    incident_id: uuid.UUID,
+    payload: IncidentResolve,
+    current_user: Annotated[User, Depends(get_current_db_user)],
+    db: Annotated[Session, Depends(get_db)],
+) -> Incident:
+    """Human-resolve a tenant-owned incident; never delete anything."""
+    incident = _get_owned_incident(incident_id, current_user, db)
+    if incident.status == "RESOLVED":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Incident has already been resolved",
+        )
+    incident.status = "RESOLVED"
+    incident.resolved_at = datetime.now(UTC)
+    incident.resolved_by = current_user.id
+    incident.resolution_category = payload.resolution_category
+    incident.resolution_note = payload.resolution_note.strip()
+    db.commit()
+    db.refresh(incident)
+    return incident
 
 
 @router.get("/{incident_id}/analysis", response_model=AnalysisScanResponse | None)

@@ -164,14 +164,58 @@ def test_metrics_are_tenant_and_owner_scoped() -> None:
         "medium": 0,
         "high": 1,
         "critical": 1,
+        "active_critical": 0,
     }
-    assert body["security"] == {"alerts": 2, "incidents": 1}
+    assert body["security"] == {
+        "alerts": 2,
+        "incidents": 1,
+        "active_incidents": 1,
+        "resolved_incidents": 0,
+        "open_alerts": 2,
+    }
     assert body["framework_catalog"] == {"nist": 3, "iso": 2, "total": 5}
     assert [item["risk_score"] for item in body["top_risks"]] == [20, 12, 4]
-    assert len(body["risk_matrix"]) == 3
+    # Active Risk Matrix counts only incident-linked, non-resolved incidents.
+    assert len(body["risk_matrix"]) == 0
     assert len(body["recent_activity"]) == 2
     assert len(body["recent_scans"]) == 1
     assert body["recent_scans"][0]["suggestions"] == 1
+
+
+def test_active_matrix_and_severity_use_only_active_incident_linked_risks() -> None:
+    db = FakeDB()
+    active_open = Incident(id=uuid.uuid4(), organization_id=ORG_A, title="Open assessed", description="d", severity="HIGH", status="OPEN")
+    active_legacy = Incident(id=uuid.uuid4(), organization_id=ORG_A, title="Legacy active", description="d", severity="HIGH", status="INVESTIGATING")
+    resolved = Incident(id=uuid.uuid4(), organization_id=ORG_A, title="Resolved", description="d", severity="CRITICAL", status="RESOLVED")
+    unassessed = Incident(id=uuid.uuid4(), organization_id=ORG_A, title="Unassessed", description="d", severity="CRITICAL", status="OPEN")
+    other_org = Incident(id=uuid.uuid4(), organization_id=ORG_B, title="Other org", description="d", severity="CRITICAL", status="ACTIVE")
+    db.incidents.extend([active_open, active_legacy, resolved, unassessed, other_org])
+
+    active_critical = risk(ORG_A, "CRITICAL", 20, title="active critical")
+    active_critical.incident_id = active_open.id
+    active_high = risk(ORG_A, "HIGH", 12, title="legacy active high")
+    active_high.incident_id = active_legacy.id
+    resolved_critical = risk(ORG_A, "CRITICAL", 25, title="resolved critical")
+    resolved_critical.incident_id = resolved.id
+    standalone_critical = risk(ORG_A, "CRITICAL", 25, title="standalone")
+    other_org_critical = risk(ORG_B, "CRITICAL", 25, title="other org")
+    other_org_critical.incident_id = other_org.id
+    db.risks.extend([active_critical, active_high, resolved_critical, standalone_critical, other_org_critical])
+
+    body = make_client(USER_A, db).get("/dashboard/metrics").json()
+    assert [(item["level"], item["count"]) for item in body["risk_distribution"]] == [
+        ("LOW", 0),
+        ("MEDIUM", 0),
+        ("HIGH", 1),
+        ("CRITICAL", 1),
+    ]
+    assert body["risks"]["active_critical"] == 1
+    assert body["security"]["resolved_incidents"] == 1
+    matrix = body["risk_matrix"]
+    assert len(matrix) == 2
+    assert {item["incident_id"] for item in matrix} == {str(active_open.id), str(active_legacy.id)}
+    assert all(item["incident_status"] != "RESOLVED" for item in matrix)
+    assert "standalone" not in {item["title"] for item in matrix}
 
 
 def test_metrics_with_no_org_data_returns_zero_counts() -> None:
@@ -180,7 +224,13 @@ def test_metrics_with_no_org_data_returns_zero_counts() -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["risks"]["total"] == 0
-    assert body["security"] == {"alerts": 0, "incidents": 0}
+    assert body["security"] == {
+        "alerts": 0,
+        "incidents": 0,
+        "active_incidents": 0,
+        "resolved_incidents": 0,
+        "open_alerts": 0,
+    }
     assert body["risk_distribution"] == [
         {"level": "LOW", "count": 0},
         {"level": "MEDIUM", "count": 0},

@@ -8,8 +8,15 @@ export type DashboardMetrics = {
     medium: number;
     high: number;
     critical: number;
+    active_critical?: number;
   };
-  security: { alerts: number; incidents: number };
+  security: {
+    alerts: number;
+    incidents: number;
+    active_incidents?: number;
+    resolved_incidents?: number;
+    open_alerts?: number;
+  };
   framework_catalog: { nist: number; iso: number; total: number };
   risk_distribution: { level: RiskLevel; count: number }[];
   risk_matrix: {
@@ -19,6 +26,9 @@ export type DashboardMetrics = {
     impact: number;
     risk_score: number;
     risk_level: RiskLevel;
+    incident_id?: string | null;
+    incident_title?: string | null;
+    incident_status?: string | null;
   }[];
   top_risks: {
     id: string;

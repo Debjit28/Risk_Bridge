@@ -11,11 +11,15 @@ class RiskCounts(BaseModel):
     medium: int
     high: int
     critical: int
+    active_critical: int = 0
 
 
 class SecurityCounts(BaseModel):
     alerts: int
     incidents: int
+    active_incidents: int = 0
+    resolved_incidents: int = 0
+    open_alerts: int = 0
 
 
 class FrameworkCounts(BaseModel):
@@ -36,6 +40,9 @@ class RiskMatrixItem(BaseModel):
     impact: int
     risk_score: int
     risk_level: str
+    incident_id: uuid.UUID | None = None
+    incident_title: str | None = None
+    incident_status: str | None = None
 
 
 class TopRiskItem(BaseModel):

@@ -299,3 +299,32 @@ def test_invalid_context_does_not_write_or_call_ai(monkeypatch) -> None:
     response = post_scan(make_client(USER_A, db), {"agent": {"name": "host"}})
     assert response.status_code == 422
     assert db.alerts == [] and db.scans == []
+
+
+def test_opening_scan_history_does_not_call_nvidia(monkeypatch) -> None:
+    def forbidden(*args, **kwargs):
+        raise AssertionError("NVIDIA must not be called when opening Scan History")
+
+    monkeypatch.setattr(analysis_api, "suggest_controls", forbidden)
+    monkeypatch.setattr(analysis_api, "analyze_event", forbidden)
+    db = FakeDB()
+    scan = AnalysisScan(
+        id=uuid.uuid4(),
+        organization_id=ORG_A,
+        initiated_by_user_id=USER_A.id,
+        status="COMPLETED",
+        security_alert_id=None,
+        incident_id=None,
+        event_details={},
+        candidates_evaluated=199,
+        rerank_model="saved-rerank",
+        analysis_model="saved-analysis",
+        analysis_available=False,
+        top_suggestions=[],
+        created_at=datetime.now(UTC),
+    )
+    db.scans.append(scan)
+    client = make_client(USER_A, db)
+
+    assert client.get("/analysis/scans").status_code == 200
+    assert client.get(f"/analysis/scans/{scan.id}").status_code == 200

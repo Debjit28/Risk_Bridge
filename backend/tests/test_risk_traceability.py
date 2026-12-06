@@ -39,6 +39,9 @@ class FakeQuery:
     def order_by(self, *criteria) -> "FakeQuery":
         return self
 
+    def with_for_update(self) -> "FakeQuery":
+        return self
+
     def all(self) -> list:
         return self.items
 
@@ -237,3 +240,144 @@ def test_incident_analysis_empty_and_tenant_scoped() -> None:
     client = make_client(USER_A, db, with_incidents=True)
     assert client.get(f"/incidents/{db.incidents[0].id}/analysis").json() is None
     assert client.get(f"/incidents/{db.incidents[1].id}/analysis").status_code == 404
+
+
+def _assessment_payload(likelihood: int = 4, impact: int = 5) -> dict:
+    return {
+        "title": "Unauthorized access to production server",
+        "description": "Repeated failed SSH authentication attempts.",
+        "likelihood": likelihood,
+        "impact": impact,
+    }
+
+
+def test_one_risk_per_incident_reuses_assessment_and_open_becomes_active() -> None:
+    db = FakeDB()
+    source = incident(ORG_A, None)
+    db.incidents.append(source)
+    payload = {**_assessment_payload(), "incident_id": str(source.id)}
+    client = make_client(USER_A, db)
+
+    first = client.post("/risks", json=payload)
+    assert first.status_code == 201
+    assert source.status == "ACTIVE"
+    original_risk_id = first.json()["id"]
+
+    second = client.post(
+        "/risks",
+        json={**payload, "likelihood": 2, "impact": 3, "title": "Updated human assessment"},
+    )
+    assert second.status_code == 200
+    assert second.json()["id"] == original_risk_id
+    assert second.json()["risk_score"] == 6
+    assert second.json()["risk_level"] == "MEDIUM"
+    assert len(db.risks) == 1
+    assert len([risk for risk in db.risks if risk.incident_id == source.id]) == 1
+    assert source.status == "ACTIVE"
+
+
+def test_standalone_risks_do_not_need_incident_and_are_not_duplicate_linked() -> None:
+    db = FakeDB()
+    response = make_client(USER_A, db).post("/risks", json=_assessment_payload(1, 1))
+    assert response.status_code == 201
+    assert response.json()["incident_id"] is None
+    assert len(db.risks) == 1
+
+
+def test_active_incident_can_be_resolved_without_deleting_traceability() -> None:
+    db = FakeDB()
+    source_alert = alert(ORG_A)
+    db.alerts.append(source_alert)
+    source = incident(ORG_A, source_alert.id)
+    source.status = "ACTIVE"
+    db.incidents.append(source)
+    saved_scan = scan(ORG_A, USER_A.id, source_alert.id)
+    db.scans.append(saved_scan)
+    linked_risk = Risk(
+        id=uuid.uuid4(),
+        organization_id=ORG_A,
+        incident_id=source.id,
+        title="Human risk",
+        description="Human assessed",
+        likelihood=4,
+        impact=5,
+        risk_score=20,
+        risk_level="CRITICAL",
+    )
+    db.risks.append(linked_risk)
+    client = make_client(USER_A, db, with_incidents=True)
+
+    response = client.post(
+        f"/incidents/{source.id}/resolve",
+        json={
+            "resolution_category": "Remediated",
+            "resolution_note": "Patched SSH configuration and verified no successful unauthorized login.",
+            "resolved_by": USER_B.id,
+        },
+    )
+    assert response.status_code == 422  # resolved_by cannot be spoofed in the request body
+
+    response = client.post(
+        f"/incidents/{source.id}/resolve",
+        json={
+            "resolution_category": "Remediated",
+            "resolution_note": "Patched SSH configuration and verified no successful unauthorized login.",
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "RESOLVED"
+    assert body["resolved_at"]
+    assert body["resolved_by"] == USER_A.id
+    assert body["resolution_category"] == "Remediated"
+    assert body["resolution_note"] == "Patched SSH configuration and verified no successful unauthorized login."
+    assert source.status == "RESOLVED"
+    assert source.resolved_at is not None
+    assert source.resolved_by == USER_A.id
+    assert db.incidents == [source]
+    assert db.alerts == [source_alert]
+    assert db.scans == [saved_scan]
+    assert db.risks == [linked_risk]
+    # Resolved incident detail and linked risk remain retrievable.
+    assert client.get(f"/incidents/{source.id}").status_code == 200
+    assert client.get(f"/incidents/{source.id}/analysis").status_code == 200
+
+
+def test_resolution_note_and_category_are_validated_and_tenant_scoped() -> None:
+    db = FakeDB()
+    own = incident(ORG_A, None)
+    other = incident(ORG_B, None)
+    db.incidents.extend([own, other])
+    client = make_client(USER_A, db, with_incidents=True)
+
+    assert client.post(
+        f"/incidents/{own.id}/resolve",
+        json={"resolution_category": "Remediated", "resolution_note": "   "},
+    ).status_code == 422
+    assert client.post(
+        f"/incidents/{own.id}/resolve",
+        json={"resolution_category": "Not a category", "resolution_note": "done"},
+    ).status_code == 422
+    assert own.status == "OPEN"
+
+    response = client.post(
+        f"/incidents/{other.id}/resolve",
+        json={"resolution_category": "Other", "resolution_note": "done"},
+    )
+    assert response.status_code == 404
+    assert other.status == "OPEN"
+    assert other.resolved_at is None
+
+
+def test_opening_incident_does_not_call_nvidia(monkeypatch) -> None:
+    def forbidden(*args, **kwargs):
+        raise AssertionError("NVIDIA must not be called when opening an incident")
+
+    monkeypatch.setattr(incidents_api, "suggest_controls", forbidden)
+    monkeypatch.setattr(incidents_api, "analyze_event", forbidden, raising=False)
+    db = FakeDB()
+    source = incident(ORG_A, None)
+    db.incidents.append(source)
+
+    response = make_client(USER_A, db, with_incidents=True).get(f"/incidents/{source.id}")
+    assert response.status_code == 200

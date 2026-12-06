@@ -34,16 +34,18 @@ export function RiskAssessmentDialog({
   open,
   onOpenChange,
   prefill,
+  onCreated,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   prefill: RiskPrefill;
+  onCreated?: (risk: CreatedRisk) => void;
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(prefill.title);
   const [description, setDescription] = useState(prefill.description);
-  const [likelihood, setLikelihood] = useState(3);
-  const [impact, setImpact] = useState(3);
+  const [likelihood, setLikelihood] = useState<number | null>(null);
+  const [impact, setImpact] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState<CreatedRisk | null>(null);
@@ -52,26 +54,30 @@ export function RiskAssessmentDialog({
     if (open) {
       setTitle(prefill.title);
       setDescription(prefill.description);
-      setLikelihood(3);
-      setImpact(3);
+      setLikelihood(null);
+      setImpact(null);
       setError("");
       setCreated(null);
     }
   }, [open, prefill.title, prefill.description, prefill.incident_id]);
 
-  const previewScore = likelihood * impact;
-  const previewLevel = levelForScore(previewScore);
+  const previewScore = likelihood !== null && impact !== null ? likelihood * impact : null;
+  const previewLevel = previewScore === null ? "—" : levelForScore(previewScore);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (likelihood === null || impact === null) {
+      setError("Select both Likelihood and Impact before saving.");
+      return;
+    }
     setSaving(true);
     setError("");
     try {
       const body: Record<string, unknown> = {
         title: title.trim(),
         description: description.trim(),
-        likelihood: Number(likelihood),
-        impact: Number(impact),
+        likelihood,
+        impact,
       };
       if (prefill.incident_id) body.incident_id = prefill.incident_id;
       const response = await protectedFetch("/risks", {
@@ -89,7 +95,9 @@ export function RiskAssessmentDialog({
         } | null;
         throw new Error(payload?.detail ?? "Could not save this risk.");
       }
-      setCreated((await response.json()) as CreatedRisk);
+      const saved = (await response.json()) as CreatedRisk;
+      setCreated(saved);
+      onCreated?.(saved);
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "Could not save this risk.",
@@ -203,10 +211,13 @@ export function RiskAssessmentDialog({
                 </label>
                 <select
                   id="assess-likelihood"
-                  value={likelihood}
-                  onChange={(event) => setLikelihood(Number(event.target.value))}
+                  value={likelihood ?? ""}
+                  onChange={(event) =>
+                      setLikelihood(event.target.value === "" ? null : Number(event.target.value))
+                    }
                   className="mt-2 w-full rounded-xl border border-white/10 bg-[#11141b] px-4 py-3 text-[13px] text-white outline-none focus:border-sky-300/40"
                 >
+                  <option value="">Select likelihood</option>
                   {Object.entries(LIKELIHOOD_LABELS).map(([value, label]) => (
                     <option key={value} value={value}>
                       {value} — {label}
@@ -223,10 +234,13 @@ export function RiskAssessmentDialog({
                 </label>
                 <select
                   id="assess-impact"
-                  value={impact}
-                  onChange={(event) => setImpact(Number(event.target.value))}
+                  value={impact ?? ""}
+                  onChange={(event) =>
+                      setImpact(event.target.value === "" ? null : Number(event.target.value))
+                    }
                   className="mt-2 w-full rounded-xl border border-white/10 bg-[#11141b] px-4 py-3 text-[13px] text-white outline-none focus:border-sky-300/40"
                 >
+                  <option value="">Select impact</option>
                   {Object.entries(IMPACT_LABELS).map(([value, label]) => (
                     <option key={value} value={value}>
                       {value} — {label}
@@ -238,7 +252,7 @@ export function RiskAssessmentDialog({
             <div className="rounded-xl border border-sky-300/15 bg-sky-400/[0.05] p-3 text-[12px] text-slate-200">
               Preview only — backend remains authoritative
               <p className="mt-1 font-mono text-[12px] text-sky-200">
-                {likelihood} × {impact} = {previewScore} · {previewLevel}
+                {likelihood ?? "—"} × {impact ?? "—"} = {previewScore ?? "—"} · {previewLevel}
               </p>
             </div>
             {error ? (

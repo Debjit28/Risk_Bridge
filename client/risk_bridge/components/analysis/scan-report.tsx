@@ -94,9 +94,11 @@ function StatusBadge({ status }: { status: AnalysisScan["status"] }) {
 export function ScanReport({
   scan,
   incidentId = null,
+  showAssessRisk = true,
 }: {
   scan: AnalysisScan;
   incidentId?: string | null;
+  showAssessRisk?: boolean;
 }) {
   const analysis = scan.analysis;
   const actions = analysis?.recommended_actions;
@@ -128,13 +130,15 @@ export function ScanReport({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setAssessOpen(true)}
-            className="rb-hover rounded-lg border border-sky-300/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-medium text-sky-100 hover:bg-sky-400/20"
-          >
-            Assess as Risk
-          </button>
+          {showAssessRisk ? (
+            <button
+              type="button"
+              onClick={() => setAssessOpen(true)}
+              className="rb-hover rounded-lg border border-sky-300/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-medium text-sky-100 hover:bg-sky-400/20"
+            >
+              Assess as Risk
+            </button>
+          ) : null}
           <StatusBadge status={scan.status} />
         </div>
       </div>
@@ -145,22 +149,22 @@ export function ScanReport({
         prefill={prefill}
       />
 
-      <Panel eyebrow="Executive summary" title="What Happened?">
+      <Panel eyebrow="Executive Summary" title="Executive Summary">
         <p className="mt-3 text-[13px] leading-6 text-ink-200">
           {analysis?.business_summary ||
             "Business explanation unavailable for this scan."}
         </p>
         <div className="mt-4 rounded-xl border border-ink-700 bg-ink-900 p-4">
           <p className="text-[10px] tracking-[0.14em] text-ink-400 uppercase">
-            Observed facts
+            Observed Evidence
           </p>
           <StringList items={analysis?.observed_facts ?? []} />
         </div>
       </Panel>
 
       <Panel
-        eyebrow="Potential business impact"
-        title="Why It Matters / What Could Happen If Not Addressed?"
+        eyebrow="Potential Business Impact"
+        title="Potential Business Impact"
       >
         <StringList
           items={analysis?.potential_business_impact ?? []}
@@ -171,7 +175,7 @@ export function ScanReport({
         </p>
       </Panel>
 
-      <Panel eyebrow="Guidance" title="What Should We Do?">
+      <Panel eyebrow="Recommended Actions" title="Recommended Actions">
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           <ActionGroup title="Immediate" items={actions?.immediate ?? []} />
           <ActionGroup title="Investigate" items={actions?.investigate ?? []} />

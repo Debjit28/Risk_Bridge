@@ -25,6 +25,9 @@ from backend.schemas.dashboard import (
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
+LEVELS = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
+ACTIVE_EXCLUDES = ("RESOLVED",)
+
 
 @router.get("/metrics", response_model=DashboardMetricsResponse)
 def metrics(
@@ -35,20 +38,42 @@ def metrics(
     organization_id = current_user.organization_id
 
     risks = db.query(Risk).filter(Risk.organization_id == organization_id).all()
-    level_counts = {
-        level: sum(1 for risk in risks if risk.risk_level == level)
-        for level in ("LOW", "MEDIUM", "HIGH", "CRITICAL")
-    }
-    alert_count = (
+    incidents = (
+        db.query(Incident).filter(Incident.organization_id == organization_id).all()
+    )
+    alerts = (
         db.query(SecurityAlert)
         .filter(SecurityAlert.organization_id == organization_id)
-        .count()
+        .all()
     )
-    incident_count = (
-        db.query(Incident)
-        .filter(Incident.organization_id == organization_id)
-        .count()
-    )
+
+    level_counts = {
+        level: sum(1 for risk in risks if risk.risk_level == level) for level in LEVELS
+    }
+    incidents_by_id = {incident.id: incident for incident in incidents}
+
+    active_assessed: list[Risk] = []
+    for risk in risks:
+        incident = incidents_by_id.get(risk.incident_id) if risk.incident_id else None
+        if incident is not None and incident.status not in ACTIVE_EXCLUDES:
+            active_assessed.append(risk)
+
+    active_level_counts = {
+        level: sum(1 for risk in active_assessed if risk.risk_level == level)
+        for level in LEVELS
+    }
+
+    active_incidents = [
+        incident for incident in incidents if incident.status not in ACTIVE_EXCLUDES
+    ]
+    resolved_incidents = [
+        incident for incident in incidents if incident.status == "RESOLVED"
+    ]
+    open_alerts = [
+        alert
+        for alert in alerts
+        if alert.status not in ("CONVERTED", "DISMISSED")
+    ]
 
     frameworks = db.query(Framework).all()
     framework_names = {framework.id: framework.name for framework in frameworks}
@@ -65,13 +90,7 @@ def metrics(
     )
 
     sorted_risks = sorted(risks, key=lambda risk: risk.risk_score, reverse=True)
-    recent_alerts = sorted(
-        db.query(SecurityAlert)
-        .filter(SecurityAlert.organization_id == organization_id)
-        .all(),
-        key=lambda alert: alert.timestamp,
-        reverse=True,
-    )[:5]
+    recent_alerts = sorted(alerts, key=lambda alert: alert.timestamp, reverse=True)[:5]
     scans = (
         db.query(AnalysisScan)
         .filter(
@@ -97,7 +116,9 @@ def metrics(
         recent_scans.append(
             RecentScanItem(
                 id=scan.id,
-                description=alert.rule_description if alert else "Alert no longer available",
+                description=alert.rule_description
+                if alert
+                else "Alert no longer available",
                 status=scan.status,
                 suggestions=len(scan.top_suggestions or []),
                 created_at=scan.created_at,
@@ -112,16 +133,23 @@ def metrics(
             medium=level_counts["MEDIUM"],
             high=level_counts["HIGH"],
             critical=level_counts["CRITICAL"],
+            active_critical=active_level_counts["CRITICAL"],
         ),
-        security=SecurityCounts(alerts=alert_count, incidents=incident_count),
+        security=SecurityCounts(
+            alerts=len(alerts),
+            incidents=len(incidents),
+            active_incidents=len(active_incidents),
+            resolved_incidents=len(resolved_incidents),
+            open_alerts=len(open_alerts),
+        ),
         framework_catalog={
             "nist": nist_count,
             "iso": iso_count,
             "total": len(controls),
         },
         risk_distribution=[
-            RiskDistributionItem(level=level, count=level_counts[level])
-            for level in ("LOW", "MEDIUM", "HIGH", "CRITICAL")
+            RiskDistributionItem(level=level, count=active_level_counts[level])
+            for level in LEVELS
         ],
         risk_matrix=[
             RiskMatrixItem(
@@ -131,8 +159,19 @@ def metrics(
                 impact=risk.impact,
                 risk_score=risk.risk_score,
                 risk_level=risk.risk_level,
+                incident_id=risk.incident_id,
+                incident_title=(
+                    incidents_by_id[risk.incident_id].title
+                    if risk.incident_id and risk.incident_id in incidents_by_id
+                    else None
+                ),
+                incident_status=(
+                    incidents_by_id[risk.incident_id].status
+                    if risk.incident_id and risk.incident_id in incidents_by_id
+                    else None
+                ),
             )
-            for risk in risks
+            for risk in active_assessed
         ],
         top_risks=[
             TopRiskItem(

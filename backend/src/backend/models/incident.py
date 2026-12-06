@@ -46,7 +46,8 @@ class Incident(Base):
         index=True,
     )
 
-    # Incident Lifecycle Status: "OPEN", "INVESTIGATING", "RESOLVED"
+    # Incident Lifecycle Status: "OPEN", "ACTIVE", "RESOLVED"
+    # Legacy "INVESTIGATING" values remain valid and are treated as active.
     status: Mapped[str] = mapped_column(
         String(50),
         default="OPEN",
@@ -77,4 +78,12 @@ class Incident(Base):
     resolved_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
+    )
+    resolution_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    resolution_category: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    resolved_by: Mapped[str | None] = mapped_column(
+        String(255),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
