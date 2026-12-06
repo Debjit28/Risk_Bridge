@@ -11,6 +11,11 @@ import { cn } from "@/lib/utils";
 
 type Status = AnalysisScan["status"];
 
+type IncidentRecord = {
+  id: string;
+  alert_id: string | null;
+};
+
 const statusStyles: Record<Status, string> = {
   COMPLETED: "border-ink-500 bg-ink-700 text-ink-100!",
   PARTIAL: "border-ink-600 bg-ink-850 text-ink-300!",
@@ -20,6 +25,7 @@ const statusStyles: Record<Status, string> = {
 export function ScanHistory() {
   const router = useRouter();
   const [scans, setScans] = useState<AnalysisScan[]>([]);
+  const [incidents, setIncidents] = useState<IncidentRecord[]>([]);
   const [selected, setSelected] = useState<AnalysisScan | null>(null);
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -29,15 +35,21 @@ export function ScanHistory() {
     setLoading(true);
     setError("");
     try {
-      const response = await protectedFetch("/analysis/scans");
-      if (response.status === 401) {
+      const [scanResponse, incidentResponse] = await Promise.all([
+        protectedFetch("/analysis/scans"),
+        protectedFetch("/incidents"),
+      ]);
+      if (scanResponse.status === 401 || incidentResponse.status === 401) {
         router.replace("/sign-in");
         return;
       }
-      if (!response.ok) {
+      if (!scanResponse.ok) {
         throw new Error("Could not load scan history.");
       }
-      setScans((await response.json()) as AnalysisScan[]);
+      setScans((await scanResponse.json()) as AnalysisScan[]);
+      if (incidentResponse.ok) {
+        setIncidents((await incidentResponse.json()) as IncidentRecord[]);
+      }
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "Could not load scan history.",
@@ -72,6 +84,14 @@ export function ScanHistory() {
       setDetailLoading(false);
     }
   }
+
+  const selectedIncidentId = selected
+    ? incidents.find(
+        (incident) =>
+          incident.id === selected.incident_id ||
+          (!!selected.security_alert_id && incident.alert_id === selected.security_alert_id),
+      )?.id ?? selected.incident_id ?? null
+    : null;
 
   return (
     <div className="space-y-5">
@@ -182,7 +202,12 @@ export function ScanHistory() {
               Close report
             </button>
           </div>
-          <ScanReport scan={selected} />
+          <ScanReport
+            scan={selected}
+            incidentId={selectedIncidentId}
+            showAssessRisk={!selectedIncidentId}
+            showViewIncident={!!selectedIncidentId}
+          />
         </div>
       ) : null}
     </div>
