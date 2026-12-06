@@ -3,12 +3,17 @@ import type { NextConfig } from "next";
 const backendOrigin = process.env.BACKEND_URL ?? "http://backend:8000";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  experimental: {
-    agentFeedback: true,
-  },
   cacheComponents: true,
   partialPrefetching: true,
+  turbopack: {
+    root: process.cwd(),
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
   env: {
     NEXT_PUBLIC_NEON_AUTH_URL:
       process.env.NEXT_PUBLIC_NEON_AUTH_URL ??
@@ -26,14 +31,6 @@ const nextConfig: NextConfig = {
         destination: `${backendOrigin}/:path*`,
       },
     ];
-  },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
   },
 };
 

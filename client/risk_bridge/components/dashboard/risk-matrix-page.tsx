@@ -14,10 +14,10 @@ import {
 import { cn } from "@/lib/utils";
 
 const levelStyles: Record<RiskLevel, string> = {
-  LOW: "border-white/10 bg-white/[0.04] text-slate-300",
-  MEDIUM: "border-sky-300/20 bg-sky-400/10 text-sky-200",
-  HIGH: "border-amber-300/20 bg-amber-400/10 text-amber-100",
-  CRITICAL: "border-rose-300/20 bg-rose-400/10 text-rose-100",
+  LOW: "border-ink-700 bg-ink-900 text-ink-400",
+  MEDIUM: "border-ink-600 bg-ink-850 text-ink-300",
+  HIGH: "border-ink-500 bg-ink-700 text-ink-100",
+  CRITICAL: "border-ink-400 bg-ink-600 text-ink-100",
 };
 
 export function RiskMatrixPage() {
@@ -66,40 +66,40 @@ export function RiskMatrixPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-[9px] tracking-[0.22em] text-sky-300/80 uppercase">
+        <p className="text-[9px] tracking-[0.22em] text-ink-100 uppercase">
           Risk Management
         </p>
-        <h2 className="mt-2 font-heading text-2xl tracking-[-0.03em] text-white">
+        <h2 className="mt-2 font-sans text-2xl tracking-[-0.03em] text-ink-100">
           5×5 Risk Matrix
         </h2>
-        <p className="mt-1 text-[12px] text-slate-500">
+        <p className="mt-1 text-[12px] text-ink-500">
           Real stored risks placed by analyst-assessed likelihood and impact.
         </p>
       </div>
 
       {error ? (
-        <section className="rounded-2xl border border-rose-300/20 bg-rose-400/[0.05] p-5 text-[12px] text-rose-100">
+        <section className="rounded-2xl border border-ink-600 bg-ink-900 p-5 text-[12px] text-ink-100">
           {error}
         </section>
       ) : null}
 
       {loading ? (
-        <section className="rb-glass rounded-2xl p-10 text-center text-[12px] text-slate-400">
+        <section className="rb-glass rounded-2xl p-10 text-center text-[12px] text-ink-400">
           Loading risk matrix…
         </section>
       ) : risks.length === 0 ? (
         <section className="rb-glass rounded-2xl p-12 text-center">
-          <p className="font-heading text-[15px] text-slate-100">
+          <p className="font-sans text-[15px] text-ink-100">
             Create or assess risks to populate the matrix.
           </p>
-          <p className="mt-2 text-[12px] text-slate-500">
+          <p className="mt-2 text-[12px] text-ink-500">
             Assessed risks appear in their likelihood × impact cell.
           </p>
         </section>
       ) : (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)]">
           <section className="rb-glass rounded-2xl p-5">
-            <div className="mb-3 text-center text-[10px] tracking-[0.14em] text-slate-500 uppercase">
+            <div className="mb-3 text-center text-[10px] tracking-[0.14em] text-ink-500 uppercase">
               Impact →
             </div>
             <div className="space-y-1">
@@ -108,7 +108,7 @@ export function RiskMatrixPage() {
                   key={likelihood}
                   className="grid grid-cols-[110px_repeat(5,1fr)] gap-1"
                 >
-                  <div className="flex items-center pr-2 text-right text-[10px] leading-tight text-slate-500">
+                  <div className="flex items-center pr-2 text-right text-[10px] leading-tight text-ink-500">
                     {likelihood} — {LIKELIHOOD_LABELS[likelihood]}
                   </div>
                   {[1, 2, 3, 4, 5].map((impact) => {
@@ -125,8 +125,8 @@ export function RiskMatrixPage() {
                         }}
                         className={cn(
                           "flex h-16 flex-col items-center justify-center rounded-lg border transition-colors",
-                          cellRisks.length ? levelStyles[level] : "border-white/[0.05] bg-white/[0.015] text-slate-700",
-                          active && "ring-1 ring-sky-300/60",
+                          cellRisks.length ? levelStyles[level] : "border-ink-700 bg-ink-900 text-ink-500",
+                          active && "ring-1 ring-ink-500",
                         )}
                       >
                         <span className="font-mono text-[12px]">
@@ -143,36 +143,36 @@ export function RiskMatrixPage() {
             </div>
             <div className="mt-3 grid grid-cols-5 gap-1 pl-[111px]">
               {[1, 2, 3, 4, 5].map((impact) => (
-                <span key={impact} className="text-center text-[9px] text-slate-600">
+                <span key={impact} className="text-center text-[9px] text-ink-500">
                   {impact} — {IMPACT_LABELS[impact]}
                 </span>
               ))}
             </div>
-            <div className="mt-4 flex flex-wrap gap-3 border-t border-white/[0.06] pt-4 text-[10px]">
+            <div className="mt-4 flex flex-wrap gap-3 border-t border-ink-700 pt-4 text-[10px]">
               {(["LOW", "MEDIUM", "HIGH", "CRITICAL"] as RiskLevel[]).map((level) => (
                 <span key={level} className={cn("rounded border px-2 py-1", levelStyles[level])}>
                   {level}
                 </span>
               ))}
-              <span className="text-slate-600">Score = Likelihood × Impact</span>
+              <span className="text-ink-500">Score = Likelihood × Impact</span>
             </div>
           </section>
 
           <section className="rb-glass rounded-2xl p-5">
-            <p className="text-[9px] tracking-[0.22em] text-sky-300/80 uppercase">
+            <p className="text-[9px] tracking-[0.22em] text-ink-100 uppercase">
               Cell details
             </p>
             {!selected ? (
-              <p className="mt-4 text-[12px] text-slate-500">
+              <p className="mt-4 text-[12px] text-ink-500">
                 Select a matrix cell to inspect its risks.
               </p>
             ) : (
               <>
-                <h3 className="mt-2 font-heading text-[14px] text-white">
+                <h3 className="mt-2 font-sans text-[14px] text-ink-100">
                   {LIKELIHOOD_LABELS[selected.likelihood]} ×{" "}
                   {IMPACT_LABELS[selected.impact]}
                 </h3>
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-[11px] text-ink-500">
                   Score {selected.likelihood * selected.impact} ·{" "}
                   {levelForScore(selected.likelihood * selected.impact)}
                 </p>
@@ -185,12 +185,12 @@ export function RiskMatrixPage() {
                       className={cn(
                         "w-full rounded-xl border p-3 text-left transition-colors",
                         selectedRiskId === risk.id
-                          ? "border-sky-300/30 bg-sky-400/[0.06]"
-                          : "border-white/[0.07] bg-white/[0.02]",
+                          ? "border-ink-600 bg-ink-900"
+                          : "border-ink-700 bg-ink-900",
                       )}
                     >
-                      <p className="text-[12px] text-slate-100">{risk.title}</p>
-                      <p className="mt-1 font-mono text-[10px] text-slate-500">
+                      <p className="text-[12px] text-ink-100">{risk.title}</p>
+                      <p className="mt-1 font-mono text-[10px] text-ink-500">
                         {risk.likelihood} × {risk.impact} = {risk.risk_score} ·{" "}
                         {risk.risk_level}
                       </p>
@@ -198,11 +198,11 @@ export function RiskMatrixPage() {
                   ))}
                 </div>
                 {focusedRisk ? (
-                  <div className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
-                    <p className="text-[10px] tracking-[0.12em] text-slate-500 uppercase">
+                  <div className="mt-4 rounded-xl border border-ink-700 bg-ink-900 p-4">
+                    <p className="text-[10px] tracking-[0.12em] text-ink-500 uppercase">
                       Description
                     </p>
-                    <p className="mt-2 text-[12px] leading-5 text-slate-300">
+                    <p className="mt-2 text-[12px] leading-5 text-ink-300">
                       {focusedRisk.description}
                     </p>
                   </div>

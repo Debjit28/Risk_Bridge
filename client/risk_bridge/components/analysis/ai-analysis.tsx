@@ -111,19 +111,19 @@ export function AiAnalysis() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[9px] tracking-[0.22em] text-sky-300/80 uppercase">
+          <p className="text-[9px] tracking-[0.22em] text-ink-100 uppercase">
             AI GRC Analysis
           </p>
-          <h2 className="mt-2 font-heading text-2xl tracking-[-0.03em] text-white">
+          <h2 className="mt-2 font-sans text-2xl tracking-[-0.03em] text-ink-100">
             Analyze Security Alert
           </h2>
-          <p className="mt-1 text-[12px] text-slate-500">
+          <p className="mt-1 text-[12px] text-ink-500">
             Persisted analysis with human-controlled validation.
           </p>
         </div>
         <Badge
           variant="outline"
-          className="h-6 border-sky-300/20 bg-sky-400/10 px-3 text-[10px] text-sky-200! uppercase"
+          className="h-6 border-ink-600 bg-ink-800 px-3 text-[10px] text-ink-100! uppercase"
         >
           Saved to Scan History
         </Badge>
@@ -138,8 +138,8 @@ export function AiAnalysis() {
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           className={cn(
-            "rounded-xl border border-dashed border-white/[0.12] bg-white/[0.015] px-6 py-10 text-center transition-colors duration-200",
-            dragging && "border-sky-300/40 bg-sky-400/[0.05]",
+            "rounded-xl border border-dashed border-ink-700 bg-ink-900 px-6 py-10 text-center transition-colors duration-200",
+            dragging && "border-ink-600 bg-ink-900",
           )}
         >
           <input
@@ -149,39 +149,39 @@ export function AiAnalysis() {
             onChange={onFileChange}
             className="hidden"
           />
-          <div className="mx-auto grid size-10 place-items-center rounded-xl border border-sky-300/20 bg-sky-400/10 font-mono text-[10px] text-sky-200">
+          <div className="mx-auto grid size-10 place-items-center rounded-xl border border-ink-600 bg-ink-800 font-mono text-[10px] text-ink-100">
             JSON
           </div>
-          <p className="mt-4 font-heading text-[14px] text-slate-100">
+          <p className="mt-4 font-sans text-[14px] text-ink-100">
             Drag &amp; drop a Wazuh-style JSON alert
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1 text-[11px] text-ink-500">
             or choose a file · maximum 256 KB
           </p>
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="rb-hover mt-4 rounded-lg border border-white/10 bg-white/[0.035] px-4 py-2 text-[12px] text-slate-200 hover:border-sky-300/25"
+            className="rb-hover mt-4 rounded-lg border border-ink-700 bg-ink-900 px-4 py-2 text-[12px] text-ink-200 hover:border-ink-600"
           >
             Choose file
           </button>
           {fileName ? (
-            <p className="mt-3 font-mono text-[11px] text-sky-200">{fileName}</p>
+            <p className="mt-3 font-mono text-[11px] text-ink-100">{fileName}</p>
           ) : (
-            <p className="mt-3 text-[10px] text-slate-600">
+            <p className="mt-3 text-[10px] text-ink-500">
               Sample: demo/ssh-bruteforce-alert.json
             </p>
           )}
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[10px] text-slate-600">
+          <p className="text-[10px] text-ink-500">
             Alerts are persisted; risks and incidents remain human-controlled.
           </p>
           <button
             type="button"
             onClick={() => void runScan()}
             disabled={!fileContent || processing}
-            className="rb-hover rounded-xl border border-sky-300/30 bg-sky-400/90 px-5 py-2.5 text-[12px] font-semibold text-[#06121c] hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rb-hover rounded-xl border border-ink-600 bg-ink-200 px-5 py-2.5 text-[12px] font-semibold text-[#101011] hover:bg-ink-900 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {processing ? "Scanning…" : "Scan with AI"}
           </button>
@@ -190,17 +190,17 @@ export function AiAnalysis() {
 
       {processing ? (
         <section className="rb-glass rounded-2xl p-5">
-          <p className="text-[10px] tracking-[0.2em] text-sky-300/80 uppercase">
+          <p className="text-[10px] tracking-[0.2em] text-ink-100 uppercase">
             Running analysis
           </p>
           <div className="mt-4 grid gap-2 sm:grid-cols-3 xl:grid-cols-5">
             {pipelineSteps.map((step) => (
               <div
                 key={step}
-                className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] p-3"
+                className="flex items-center gap-2 rounded-xl border border-ink-700 bg-ink-900 p-3"
               >
-                <span className="size-1.5 rounded-full bg-sky-300 motion-safe:animate-pulse" />
-                <span className="text-[11px] leading-snug text-slate-200">{step}</span>
+                <span className="size-1.5 rounded-full bg-ink-900 motion-safe:animate-pulse" />
+                <span className="text-[11px] leading-snug text-ink-200">{step}</span>
               </div>
             ))}
           </div>
@@ -208,9 +208,9 @@ export function AiAnalysis() {
       ) : null}
 
       {error ? (
-        <section className="rounded-2xl border border-rose-300/20 bg-rose-400/[0.05] p-5">
-          <p className="font-heading text-[13px] text-rose-100">Scan failed</p>
-          <p className="mt-2 text-[12px] text-slate-300">{error}</p>
+        <section className="rounded-2xl border border-ink-600 bg-ink-900 p-5">
+          <p className="font-sans text-[13px] text-ink-100">Scan failed</p>
+          <p className="mt-2 text-[12px] text-ink-300">{error}</p>
         </section>
       ) : null}
 
