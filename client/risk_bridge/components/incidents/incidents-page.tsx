@@ -355,7 +355,7 @@ export function IncidentsPage() {
                   <p>Category: {selected.resolution_category ?? "—"}</p>
                   <p className="mt-1">Resolution: {selected.resolution_note ?? "—"}</p>
                 </div>
-              ) : (
+              ) : riskForSelected ? (
                 <button
                   type="button"
                   onClick={() => setResolveOpen(true)}
@@ -363,7 +363,7 @@ export function IncidentsPage() {
                 >
                   Resolve Incident
                 </button>
-              )}
+              ) : null}
 
               {mappingLoading ? (
                 <p className="text-[11px] text-ink-300">Loading saved analysis…</p>
@@ -371,7 +371,6 @@ export function IncidentsPage() {
                 <ScanReport
                   scan={savedAnalysis}
                   incidentId={selected.id}
-                  showAssessRisk={false}
                 />
               ) : (
                 <div className="rounded-xl border border-ink-700 bg-ink-900 p-4">

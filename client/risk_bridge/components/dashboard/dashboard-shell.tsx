@@ -16,7 +16,6 @@ const navGroups = [
   {
     label: "Risk Management",
     items: [
-      { label: "Risk Register", href: "/risks" },
       { label: "Risk Matrix", href: "/risk-matrix" },
     ],
   },
@@ -95,7 +94,8 @@ export function DashboardShell({
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#101011] text-ink-100">
+    <div className="relative min-h-screen overflow-hidden bg-[#101011] text-ink-100">
+
       <div className="relative z-10 flex min-h-screen">
         <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-ink-700 bg-[#101011]/80 px-4 py-5 lg:flex">
           <div className="flex items-center gap-3 px-2">

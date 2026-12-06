@@ -153,13 +153,6 @@ export function RiskAssessmentDialog({
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <Link
-                href="/risks"
-                onClick={() => onOpenChange(false)}
-                className="rb-hover rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 text-[12px] text-slate-200"
-              >
-                View Risk Register
-              </Link>
-              <Link
                 href="/risk-matrix"
                 onClick={() => onOpenChange(false)}
                 className="rb-hover rounded-lg border border-sky-300/25 bg-sky-400/10 px-4 py-2 text-[12px] text-sky-100"
@@ -273,7 +266,7 @@ export function RiskAssessmentDialog({
                 disabled={saving}
                 className="rb-hover rounded-lg border border-sky-300/30 bg-sky-400/90 px-4 py-2 text-[12px] font-semibold text-[#06121c] disabled:opacity-60"
               >
-                {saving ? "Saving…" : "Create Risk"}
+                {saving ? "Saving…" : "Save Assessment"}
               </button>
             </div>
           </form>

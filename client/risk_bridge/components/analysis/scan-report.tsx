@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { RiskAssessmentDialog } from "@/components/risk/risk-assessment-dialog";
 import { Badge } from "@/components/ui/badge";
 import type { AnalysisScan } from "@/lib/analysis";
 import { cn } from "@/lib/utils";
@@ -95,31 +94,17 @@ function StatusBadge({ status }: { status: AnalysisScan["status"] }) {
 export function ScanReport({
   scan,
   incidentId = null,
-  showAssessRisk = true,
   showViewIncident = false,
+  showViewSecurityAlert = false,
 }: {
   scan: AnalysisScan;
   incidentId?: string | null;
-  showAssessRisk?: boolean;
   showViewIncident?: boolean;
+  showViewSecurityAlert?: boolean;
 }) {
   const analysis = scan.analysis;
   const actions = analysis?.recommended_actions;
   const details = Object.entries(scan.alert.event_details ?? {});
-  const [assessOpen, setAssessOpen] = useState(false);
-
-  const summary = analysis?.business_summary?.trim() || scan.alert.description;
-  const firstSentence = summary.split(/[.!?]/)[0]?.trim() || summary;
-  const prefill = {
-    title: `Risk: ${firstSentence}`.slice(0, 255),
-    description: [
-      summary,
-      ...(analysis?.potential_business_impact ?? []).map((item) => `Potential impact: ${item}`),
-    ]
-      .join("\n")
-      .slice(0, 2000),
-    incident_id: incidentId,
-  };
 
   return (
     <div className="space-y-5">
@@ -133,14 +118,13 @@ export function ScanReport({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {showAssessRisk && !incidentId ? (
-            <button
-              type="button"
-              onClick={() => setAssessOpen(true)}
+          {showViewSecurityAlert && scan.security_alert_id ? (
+            <Link
+              href={`/alerts?alert=${scan.security_alert_id}`}
               className="rb-hover rounded-lg border border-sky-300/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-medium text-sky-100 hover:bg-sky-400/20"
             >
-              Assess as Risk
-            </button>
+              View Security Alert
+            </Link>
           ) : null}
           {showViewIncident && incidentId ? (
             <Link
@@ -153,12 +137,6 @@ export function ScanReport({
           <StatusBadge status={scan.status} />
         </div>
       </div>
-
-      <RiskAssessmentDialog
-        open={assessOpen}
-        onOpenChange={setAssessOpen}
-        prefill={prefill}
-      />
 
       <Panel eyebrow="Executive Summary" title="Executive Summary">
         <p className="mt-3 text-[13px] leading-6 text-ink-200">

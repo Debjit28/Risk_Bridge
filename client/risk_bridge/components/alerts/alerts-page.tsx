@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,6 +14,11 @@ import {
 } from "@/components/ui/dialog";
 import { protectedFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+type IncidentRecord = {
+  id: string;
+  alert_id: string | null;
+};
 
 type AlertRecord = {
   id: string;
@@ -44,7 +50,9 @@ function levelStyle(level: string): string {
 
 export function AlertsPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [alerts, setAlerts] = useState<AlertRecord[]>([]);
+  const [incidents, setIncidents] = useState<IncidentRecord[]>([]);
   const [selected, setSelected] = useState<AlertRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -54,13 +62,19 @@ export function AlertsPage() {
     setLoading(true);
     setError("");
     try {
-      const response = await protectedFetch("/alerts");
-      if (response.status === 401) {
+      const [alertResponse, incidentResponse] = await Promise.all([
+        protectedFetch("/alerts"),
+        protectedFetch("/incidents"),
+      ]);
+      if (alertResponse.status === 401 || incidentResponse.status === 401) {
         router.replace("/sign-in");
         return;
       }
-      if (!response.ok) throw new Error("Could not load alerts.");
-      setAlerts((await response.json()) as AlertRecord[]);
+      if (!alertResponse.ok) throw new Error("Could not load alerts.");
+      setAlerts((await alertResponse.json()) as AlertRecord[]);
+      if (incidentResponse.ok) {
+        setIncidents((await incidentResponse.json()) as IncidentRecord[]);
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not load alerts.");
     } finally {
@@ -71,6 +85,13 @@ export function AlertsPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const alertId = searchParams.get("alert");
+    if (!alertId) return;
+    const target = alerts.find((alert) => alert.id === alertId);
+    if (target) setSelected(target);
+  }, [alerts, searchParams]);
 
   async function convert(alert: AlertRecord) {
     setConverting(true);
@@ -230,18 +251,23 @@ export function AlertsPage() {
                 >
                   Close
                 </button>
-                <button
-                  type="button"
-                  disabled={selected.status === "CONVERTED" || converting}
-                  onClick={() => void convert(selected)}
-                  className="rb-hover rounded-lg border border-ink-600 bg-ink-200 px-4 py-2 text-[12px] font-semibold text-[#101011] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {selected.status === "CONVERTED"
-                    ? "Already converted"
-                    : converting
-                      ? "Converting…"
-                      : "Convert to Incident"}
-                </button>
+                {selected.status === "CONVERTED" ? (
+                  <Link
+                    href={`/incidents?incident=${incidents.find((incident) => incident.alert_id === selected.id)?.id ?? ""}`}
+                    className="rb-hover rounded-lg border border-ink-600 bg-ink-200 px-4 py-2 text-[12px] font-semibold text-[#101011]"
+                  >
+                    View Incident
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={converting}
+                    onClick={() => void convert(selected)}
+                    className="rb-hover rounded-lg border border-ink-600 bg-ink-200 px-4 py-2 text-[12px] font-semibold text-[#101011] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {converting ? "Converting…" : "Convert to Incident"}
+                  </button>
+                )}
               </div>
             </div>
           ) : null}

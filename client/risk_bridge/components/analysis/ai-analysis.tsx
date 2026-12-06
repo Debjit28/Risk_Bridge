@@ -214,7 +214,7 @@ export function AiAnalysis() {
         </section>
       ) : null}
 
-      {result ? <ScanReport scan={result} /> : null}
+      {result ? <ScanReport scan={result} showViewSecurityAlert /> : null}
     </div>
   );
 }

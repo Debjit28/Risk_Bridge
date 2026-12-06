@@ -205,8 +205,8 @@ export function ScanHistory() {
           <ScanReport
             scan={selected}
             incidentId={selectedIncidentId}
-            showAssessRisk={!selectedIncidentId}
             showViewIncident={!!selectedIncidentId}
+            showViewSecurityAlert={!selectedIncidentId}
           />
         </div>
       ) : null}
